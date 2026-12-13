@@ -33,9 +33,10 @@ their own licenses:
    License: Apache License, Version 2.0 (SPDX-License-Identifier in the file).
    The loader fetches the chart library from www.gstatic.com at run time.
 
-5. Poppins font (fonts/Poppins-*.woff), version 4.004
+5. Poppins font (fonts/Poppins-*.woff2 and *.woff), version 4.004
    Copyright 2020 The Poppins Project Authors, https://github.com/itfoundry/Poppins
    License: SIL Open Font License, Version 1.1 (fonts/OFL.txt).
+   The WOFF2 files are a subset (Latin characters, punctuation, symbols).
 
 6. Country flag sprite (img/flags.png, css/flags.css)
    Appears to be based on the famfamfam flag icons by Mark James,

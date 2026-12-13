@@ -1,107 +1,17 @@
 /*!
  * FMCE Node Status - application stylesheet
- * Based on the FMCE Design System v1.0 (tokens, Poppins, cryptcoin brand).
+ * Page layout on top of the FMCE web kit (css/fmce-design.css, load it first).
+ * Colours, spacing, fonts and the fm-* components come from the web kit; this file
+ * only holds what the status page needs in addition. The web kit stays unchanged.
  * Theme: <html data-theme="dark|light">, brand: <html data-brand="cryptcoin">.
- * Fonts are self-hosted in /fonts (no Google CDN, GDPR).
  *
  * Copyright 2023-2026 FMCE Concept UG - SPDX-License-Identifier: Apache-2.0
  * CoAuthor: Claude / Claude Code - Opus 5.5
  */
 
-/* ---------- Fonts (Poppins, SIL Open Font License) ---------- */
-@font-face { font-family: "Poppins"; font-weight: 300; font-style: normal; font-display: swap; src: url("../fonts/Poppins-Light.woff") format("woff"); }
-@font-face { font-family: "Poppins"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/Poppins-Regular.woff") format("woff"); }
-@font-face { font-family: "Poppins"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/Poppins-Medium.woff") format("woff"); }
-@font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/Poppins-Bold.woff") format("woff"); }
-
-/* ---------- Tokens: dark theme (default) ---------- */
-:root {
-  color-scheme: dark;
-  /* surfaces */
-  --bg: #0b1a24;
-  --surface: #10232f;
-  --surface-raised: #163041;
-  --surface-sunken: #08131b;
-  --border: #213a4b;
-  --border-strong: #35546b;
-  /* text */
-  --text: #e6eef4;
-  --text-muted: #9cb2c2;
-  --text-subtle: #7590a5;
-  /* brand */
-  --primary: #4da6e8;
-  --primary-hover: #78bcee;
-  --on-primary: #06121a;
-  --chip: #1479c4;
-  --accent: #f7963a;
-  --accent-text: #f7963a;
-  --on-accent: #1a0f05;
-  --focus: #f7963a;
-  --brand-fmce: #4da6e8;
-  --brand-cryptcoin: #2bb5b5;
-  --brand-coinware: #3cbc72;
-  /* status */
-  --success: #3cbc72;
-  --warning: #e3b341;
-  --danger: #f2867d;
-  --info: #4da6e8;
-  /* elevation */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
-  --shadow-2: 0 10px 30px rgba(0, 0, 0, .40);
-
-  /* type */
-  --font-sans: "Poppins", Arial, "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  /* spacing (4px base) */
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 24px;
-  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
-  /* radius */
-  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 8px; --radius-pill: 999px;
-  /* layout */
-  --container: 1200px;
-  --gutter: 24px;
-
-  --brand: var(--brand-fmce);
-}
-
-/* ---------- Tokens: light theme ---------- */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f7f9;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-sunken: #e9eff3;
-  --border: #d3dde4;
-  --border-strong: #a7b8c5;
-  --text: #0f2230;
-  --text-muted: #4b6273;
-  --text-subtle: #5a6f80;
-  --primary: #0066a6;
-  --primary-hover: #00548a;
-  --on-primary: #ffffff;
-  --chip: #0066a6;
-  --accent: #f28c28;
-  --accent-text: #b35400;
-  --on-accent: #1a0f05;
-  --focus: #b35400;
-  --brand-fmce: #0066a6;
-  --brand-cryptcoin: #00838a;
-  --brand-coinware: #1f8a4c;
-  --success: #1a7a43;
-  --warning: #8a6100;
-  --danger: #b3261e;
-  --info: #0066a6;
-  --shadow-1: 0 1px 2px rgba(15, 34, 48, .08);
-  --shadow-2: 0 10px 30px rgba(15, 34, 48, .10);
-}
-
-/* ---------- Brand switch (connector-line colour of each site) ---------- */
-[data-brand="fmce"]      { --brand: var(--brand-fmce); }
-[data-brand="cryptcoin"] { --brand: var(--brand-cryptcoin); }
-[data-brand="coinware"]  { --brand: var(--brand-coinware); }
-
 /* ---------- App-specific tokens ---------- */
 :root {
+  --site-header-height: 68px;
   --out: var(--success);
   --in: var(--danger);
   --alert-bg: rgba(242, 134, 125, .12);
@@ -127,86 +37,30 @@
 }
 
 /* ========== Base ========== */
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-padding-top: calc(var(--site-header-height) + var(--space-4)); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body {
-  margin: 0;
-  padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
-  font-weight: 400;
-}
-img { max-width: 100%; height: auto; }
-[hidden] { display: none !important; }
-a { color: var(--primary); font-weight: 500; text-underline-offset: 3px; }
-a:hover { color: var(--primary-hover); }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-::selection { background: var(--primary); color: var(--on-primary); }
-h1, h2 { margin: 0; color: var(--text); text-wrap: balance; }
-h2 { margin-bottom: var(--space-3); font-size: 22px; line-height: 30px; font-weight: 500; }
-
-.visually-hidden {
-  position: absolute !important;
-  width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
+main:focus { outline: none; }
+p { margin: 0; }
 .small { font-size: 14px; line-height: 22px; }
 /* Shortened text (e.g. peer user agent): full text as tooltip */
 .shortened { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 
 /* ========== Header ========== */
-.page { width: min(100% - 2 * var(--space-4), 100rem); margin: 0 auto var(--space-5); }
-.site-header {
-  position: relative;
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4) 0 var(--space-5);
-  border-bottom: 1px solid var(--border);
-}
-.header-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-  align-items: center; gap: var(--space-4); min-height: 56px;
-}
-.site-logo { display: inline-flex; grid-column: 1; justify-self: start; }
-.site-logo img { display: block; height: 48px; width: auto; }
-.site-header h1 {
-  grid-column: 2;
-  min-width: 0;
-  text-align: center;
-  font-size: 22px; line-height: 30px; font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--text-muted);
-}
-.theme-toggle { grid-column: 3; justify-self: end; }
-.intro, .donation { text-align: center; font-size: 14px; line-height: 22px; font-weight: 500; }
-.intro { margin: var(--space-4) 0 0; color: var(--text-muted); }
-@media (max-width: 900px) {
-  /* Narrow: logo and button on the first row, centred title below */
-  .header-bar { grid-template-columns: minmax(0, 1fr) auto; }
-  .site-logo { grid-column: 1; grid-row: 1; }
-  .theme-toggle { grid-column: 2; grid-row: 1; }
-  .site-header h1 { grid-column: 1 / -1; grid-row: 2; }
-}
-@media (max-width: 640px) {
-  .site-logo img { height: 36px; }
-  .site-header h1 { font-size: 16px; line-height: 22px; }
-}
+.site-brand { align-items: center; text-decoration: none; }
+.site-brand img { height: 40px; width: auto; }
+@media (max-width: 420px) { .site-brand img { height: 32px; } }
+/* No logo configured: the page title takes its place */
+.site-brand__name { min-width: 0; color: var(--text); font-weight: 500; }
+.fm-header__logo.site-brand--text { flex: 0 1 auto; min-width: 0; }
+/* Logo and one button always fit into one row (the web kit wraps for its mobile menu) */
+.fm-header__inner { flex-wrap: nowrap; }
 
-/* ========== Buttons (Top / Dark-Light share this look) ========== */
-.btn, .back-to-top, .theme-toggle {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 0 var(--space-5);
-  border: 0; border-radius: var(--radius-md);
-  font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1;
-  color: var(--on-primary); background: var(--primary);
-  cursor: pointer; transition: background-color .15s ease;
-}
-.btn:hover, .back-to-top:hover, .theme-toggle:hover { background: var(--primary-hover); }
-.back-to-top { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 99; box-shadow: var(--shadow-2); }
+/* ========== Page head and sections ========== */
+/* Shorter than on a landing page: the node data should be visible without scrolling */
+.site-hero { padding-block: var(--space-7) var(--space-6); }
+.site-hero__text { display: grid; gap: var(--space-4); max-width: 60rem; }
+.site-section { padding-block: 0 var(--space-7); }
+.site-section .fm-trace { margin-bottom: var(--space-5); }
 
 /* ========== Pages of the peer table (js/peer-pager.js) ========== */
 .pager {
@@ -233,19 +87,6 @@ h2 { margin-bottom: var(--space-3); font-size: 22px; line-height: 30px; font-wei
   background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md);
 }
 
-/* ========== Cookie notice (bottom right; the Top button moves above it) ========== */
-.cookie-notice {
-  position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 100;
-  display: flex; align-items: center; gap: var(--space-4);
-  max-width: min(26rem, calc(100% - 2 * var(--space-5)));
-  padding: var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--border); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-2);
-}
-.cookie-notice p { margin: 0; font-size: 14px; line-height: 20px; color: var(--text); }
-.cookie-notice .btn { flex: none; }
-
 /* ========== Layout ========== */
 .node-layout { display: grid; gap: var(--space-5); align-items: start; }
 @media (min-width: 48em) { .node-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -260,15 +101,15 @@ h2 { margin-bottom: var(--space-3); font-size: 22px; line-height: 30px; font-wei
 }
 
 /* ========== Donation block & links ========== */
-.donation { overflow-wrap: anywhere; }
+.donation { margin: 0 0 var(--space-4); text-align: center; font-size: 14px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
 .qr { display: block; margin: 0 auto var(--space-4); padding: var(--space-3); background: #fff; border-radius: var(--radius-md); }
 .logo { display: block; margin: 0 auto; }
-.node-links h2 { text-align: center; }
+.node-links h2 { margin-top: var(--space-4); font-size: 22px; line-height: 30px; font-weight: 500; text-align: center; }
 .node-links ul {
   display: flex; flex-wrap: wrap; justify-content: center;
   gap: var(--space-4) var(--space-5); margin: 0; padding: var(--space-3); list-style: none;
 }
-.node-links img { display: block; }
+.node-links img { display: block; width: auto; max-width: 100%; }
 
 /* ========== Charts & statistics ========== */
 .charts {
@@ -298,7 +139,7 @@ h2 { margin-bottom: var(--space-3); font-size: 22px; line-height: 30px; font-wei
 .stat dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* ========== Peers table ========== */
-.peers { margin-top: var(--space-6); }
+.sort-hint { margin-bottom: var(--space-3); }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
 .section-head h2 { margin: 0 0 var(--space-3); }
 .link-button {
@@ -372,16 +213,8 @@ p.cache {
 }
 
 /* ========== Footer ========== */
-#footer {
-  margin-top: var(--space-6); padding: var(--space-5) var(--space-4);
-  background: var(--surface-sunken);
-  border-top: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-#footer p { margin: var(--space-1) 0; color: var(--text-muted); text-align: center; font-size: 13px; line-height: 20px; }
-#footer a { color: var(--text-muted); font-weight: 400; }
-#footer a:hover { color: var(--text); }
-/* Narrow screens: room below the footer, so the fixed Top button covers no text */
-@media (max-width: 640px) {
-  #footer { padding-bottom: calc(44px + 2 * var(--space-5)); }
-}
+.site-footer__about { display: grid; gap: var(--space-3); align-content: start; overflow-wrap: anywhere; }
+.site-footer__links ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.site-footer__sources { display: grid; gap: var(--space-1); margin-top: var(--space-5); color: var(--text-subtle); }
+/* Below 1400 px the fixed Top button can lie over the content: room below the last footer line */
+@media (max-width: 1400px) { .fm-footer { padding-bottom: calc(44px + 2 * var(--space-5)); } }

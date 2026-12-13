@@ -54,7 +54,10 @@
  *   node page (only with 'display_ip'), footer line "Node ranking by btcnodes.io"
  *   only while the collector job is enabled,
  * - every peer table column has a fixed sort type (sorttable_alpha /
- *   sorttable_numeric) and a sort key: client and version, inbound/outbound.
+ *   sorttable_numeric) and a sort key: client and version, inbound/outbound,
+ * - FMCE web kit (css/fmce-design.css): header, page head with the title, footer,
+ *   theme button, Top button and cookie notice as on the FMCE websites; logos and
+ *   node link images for both themes (themeImages), so the theme changes without reload.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -68,9 +71,9 @@ if (isset($_COOKIE['theme']) && in_array($_COOKIE['theme'], ['dark', 'light'], t
 $otherTheme = ($theme === 'dark') ? 'light' : 'dark';
 
 // Header logo: path (relative to the web root) from config 'site_logo_dark' / 'site_logo_light'.
-// Falls back to the other variant; no logo is shown if neither is configured or the file is missing.
-$logoFile = (string) ($config['site_logo_' . $theme] ?? $config['site_logo_' . $otherTheme] ?? '');
-$hasLogo  = $logoFile !== '' && is_file(dirname(__DIR__) . '/' . ltrim($logoFile, '/'));
+// A missing key falls back to the other variant; without a logo the header shows the page title.
+$logoDark  = (string) ($config['site_logo_dark'] ?? $config['site_logo_light'] ?? '');
+$logoLight = (string) ($config['site_logo_light'] ?? $config['site_logo_dark'] ?? '');
 $logoHref = $config['canonical_url'] ?? '';
 $canonicalUrl = (getPublicBaseUrl() !== null) ? (string) $config['canonical_url'] : '';   // only a valid http(s) URL
 $adminEmail   = filter_var((string) ($config['admin_email'] ?? ''), FILTER_VALIDATE_EMAIL);   // false if not valid
@@ -123,6 +126,7 @@ if ($collectorStatus['never_run']) {
 
 $pageTitle = $config['title_text'] ?? $default_app_title ?? 'Bitcoin Node Status';
 $introText = $config['intro_text'] ?? 'not_set';
+$logoHtml  = themeImages($logoDark, $logoLight, (string) $pageTitle);
 $hasIntro  = ($introText !== 'not_set' && $introText !== '');
 $metaDescription = $hasIntro ? $introText : 'Live status of a Bitcoin full node.';
 
@@ -156,7 +160,8 @@ if (($data['chart_data']['display'] ?? false) === true) {
 }
 $chartNotices = (isset($data['chart_data']['notices']) && is_array($data['chart_data']['notices'])) ? $data['chart_data']['notices'] : [];
 
-// Node links: keep valid entries only, pick the image variant matching the theme.
+// Node links: keep valid entries only. An image whose name contains _dark. or _light.
+// is used per theme if the other variant exists, otherwise for both themes.
 // Image paths (img/...) are relative to the web root, which is the parent
 // directory of the html/ folder this template lives in.
 $webRoot   = dirname(__DIR__);
@@ -166,15 +171,17 @@ foreach ($rawLinks as $link) {
     if (empty($link['name']) || empty($link['link']) || !preg_match('#^https?://#i', $link['link'])) {
         continue;
     }
-    $image = !empty($link['image']) ? $link['image'] : null;
-    if ($image !== null) {
-        // Swap the _dark/_light suffix of the file name for the active theme.
-        $themed = str_replace(['_dark.', '_light.'], '_' . $theme . '.', $image);
-        if ($themed !== $image && is_file($webRoot . '/' . ltrim($themed, '/'))) {
-            $image = $themed;
-        }
+    $image  = (string) ($link['image'] ?? '');
+    $images = [];
+    foreach (['dark', 'light'] as $variant) {
+        $themed = str_replace(['_dark.', '_light.'], '_' . $variant . '.', $image);
+        $images[$variant] = is_file($webRoot . '/' . ltrim($themed, '/')) ? $themed : $image;
     }
-    $nodeLinks[] = ['name' => $link['name'], 'link' => $link['link'], 'image' => $image];
+    $nodeLinks[] = [
+        'name'  => $link['name'],
+        'link'  => $link['link'],
+        'image' => ($image !== '') ? themeImages($images['dark'], $images['light'], (string) $link['name']) : '',
+    ];
 }
 
 ?>
@@ -218,6 +225,11 @@ foreach ($rawLinks as $link) {
 <?php } ?>
   <link rel="icon" type="image/png" href="img/favicon.png">
 
+  <?php /* Fonts of the first screen load together with the CSS, so the text does not jump */ ?>
+  <link rel="preload" href="fonts/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Poppins-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<?php echo escHtml(asset('css/fmce-design.css')); ?>">
   <link rel="stylesheet" href="<?php echo escHtml(asset('css/style.css')); ?>">
   <link rel="stylesheet" href="<?php echo escHtml(asset('css/flags.css')); ?>">
 
@@ -235,34 +247,51 @@ foreach ($rawLinks as $link) {
   <script defer src="<?php echo escHtml(asset('js/charts.js')); ?>"></script>
 <?php } ?>
 </head>
-<body>
-  <div id="container" class="page" data-refresh="<?php echo (int) $refresh['interval']; ?>" data-refresh-peers="<?php echo (int) $refresh['peers_every']; ?>">
+<body id="top">
+  <a class="fm-skip-link" href="#container">Skip to content</a>
 
-<header class="site-header">
-  <div class="header-bar">
-<?php if ($hasLogo) { ?>
-<?php if (preg_match('#^https?://#i', (string) $logoHref)) { ?>
-    <?php /* The title follows as <h1>: the image itself is decorative (alt=""), the link names its target */ ?>
-    <a class="site-logo" href="<?php echo escHtml($logoHref); ?>" aria-label="Home"><img src="<?php echo escHtml($logoFile); ?>" alt="" height="48"></a>
+<header class="fm-header">
+  <div class="fm-container fm-header__inner">
+<?php
+$brandClass   = 'fm-header__logo site-brand' . ($logoHtml === '' ? ' site-brand--text' : '');
+$brandContent = ($logoHtml !== '') ? $logoHtml : '<span class="site-brand__name">' . escHtml($pageTitle) . '</span>';
+if (preg_match('#^https?://#i', (string) $logoHref)) { ?>
+    <a class="<?php echo $brandClass; ?>" href="<?php echo escHtml($logoHref); ?>"><?php echo $brandContent; ?></a>
 <?php } else { ?>
-    <span class="site-logo"><img src="<?php echo escHtml($logoFile); ?>" alt="" height="48"></span>
+    <span class="<?php echo $brandClass; ?>"><?php echo $brandContent; ?></span>
 <?php } ?>
-<?php } ?>
-    <h1><?php echo escHtml($pageTitle); ?></h1>
-    <button type="button" id="themeBtn" class="theme-toggle" data-theme-current="<?php echo $theme; ?>" aria-label="Switch to <?php echo $otherTheme; ?> theme" title="Switch to <?php echo $otherTheme; ?> theme"><?php echo ucfirst($otherTheme); ?></button>
+    <div class="fm-header__tools">
+      <?php /* hidden until js/node-status.js runs: without JavaScript the button would do nothing */ ?>
+      <button type="button" class="fm-icon-btn" data-theme-toggle data-label-to-light="Switch to light theme" data-label-to-dark="Switch to dark theme" aria-label="Switch to <?php echo $otherTheme; ?> theme" title="Switch to <?php echo $otherTheme; ?> theme" hidden>
+        <svg class="fm-icon fm-theme-dark-only" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="fm-icon fm-theme-light-only" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </div>
-<?php if ($hasIntro) { ?>
-  <p class="intro"><?php echo escHtml($introText); ?></p>
-<?php } ?>
 </header>
 
-    <main>
-      <div class="node-layout">
+<main id="container" tabindex="-1" data-refresh="<?php echo (int) $refresh['interval']; ?>" data-refresh-peers="<?php echo (int) $refresh['peers_every']; ?>">
+
+<section class="fm-section site-hero" aria-labelledby="page-title">
+  <div class="fm-container">
+    <div class="site-hero__text">
+      <h1 id="page-title"><?php echo escHtml($pageTitle); ?></h1>
+<?php if ($hasIntro) { ?>
+      <p class="fm-lead"><?php echo escHtml($introText); ?></p>
+<?php } ?>
+    </div>
+  </div>
+</section>
+
+<div class="fm-section site-section">
+  <div class="fm-container">
+    <div class="fm-trace" aria-hidden="true"></div>
+    <div class="node-layout">
 
 <aside class="node-side" aria-label="Donation and node links">
 <?php if ($hasDonation) { ?>
   <section aria-labelledby="donate-title">
-    <h2 id="donate-title" class="visually-hidden">Donate</h2>
+    <h2 id="donate-title" class="fm-visually-hidden">Donate</h2>
     <p class="donation">
       Please support this Bitcoin node by donating to
       <a href="https://mempool.space/address/<?php echo rawurlencode($config['donation_address']); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml($config['donation_address']); ?></a>
@@ -279,8 +308,7 @@ foreach ($rawLinks as $link) {
     <ul>
 <?php foreach ($nodeLinks as $nl) { ?>
       <li><a href="<?php echo escHtml($nl['link']); ?>" target="_blank" rel="noopener noreferrer"><?php
-        if ($nl['image'] !== null) { ?><img src="<?php echo escHtml($nl['image']); ?>" alt="<?php echo escHtml($nl['name']); ?>"><?php }
-        else { echo escHtml($nl['name']); }
+        echo ($nl['image'] !== '') ? $nl['image'] : escHtml($nl['name']);
       ?></a></li>
 <?php } ?>
     </ul>
@@ -289,7 +317,7 @@ foreach ($rawLinks as $link) {
 </aside>
 
 <section class="node-main" aria-labelledby="stats-title">
-  <h2 id="stats-title" class="visually-hidden">Node statistics</h2>
+  <h2 id="stats-title" class="fm-visually-hidden">Node statistics</h2>
 
   <div id="live-top"><?php liveStart(); ?>
 <?php /* Page cache message (e.g. "Configuration or software version has changed"): only for the admin
@@ -400,9 +428,13 @@ if ($active_charts) { ?>
 <?php } /* end: if (!$nodeMissing) */ ?>
   <?php liveEnd('stats'); ?></div>
 </section>
- </div>
+    </div>
+  </div>
+</div>
 <?php if (($config['display_peer_info'] ?? false) === true && array_key_exists('peers', $data)) { ?>
-<section class="peers" aria-labelledby="peers-title">
+<section class="fm-section site-section" aria-labelledby="peers-title">
+  <div class="fm-container">
+  <div class="fm-trace" aria-hidden="true"></div>
   <div class="section-head">
     <h2 id="peers-title">Connected Peers</h2>
     <span class="small">[<button type="button" id="peerslink" class="link-button" aria-expanded="true" aria-controls="peerstable">Hide</button>]</span>
@@ -418,7 +450,7 @@ if ($active_charts) { ?>
     <p class="small sort-hint">Click on a column header to sort the table:</p>
     <div class="table-wrap">
       <table class="sortable">
-        <caption class="visually-hidden">Currently connected peers</caption>
+        <caption class="fm-visually-hidden">Currently connected peers</caption>
         <thead>
           <tr>
 <?php /* Every column names its sort type (sorttable_alpha / sorttable_numeric): sorttable.js
@@ -485,9 +517,9 @@ foreach ($data['peers'] as $peer) {
             <td data-label="Bytes Sent" sorttable_customkey="<?php echo $peer['bytessent']; ?>"><?php echo escHtml(formatBytes($peer['bytessent'])); ?></td>
             <td data-label="Bytes Received" sorttable_customkey="<?php echo $peer['bytesrecv']; ?>"><?php echo escHtml(formatBytes($peer['bytesrecv'])); ?></td>
 <?php if ($peer['inbound']) { ?>
-            <td data-label="Direction" class="dir dir-in" sorttable_customkey="inbound"><span aria-hidden="true">&#x25BC;</span><span class="visually-hidden">Inbound</span></td>
+            <td data-label="Direction" class="dir dir-in" sorttable_customkey="inbound"><span aria-hidden="true">&#x25BC;</span><span class="fm-visually-hidden">Inbound</span></td>
 <?php } else { ?>
-            <td data-label="Direction" class="dir dir-out" sorttable_customkey="outbound"><span aria-hidden="true">&#x25B2;</span><span class="visually-hidden">Outbound</span></td>
+            <td data-label="Direction" class="dir dir-out" sorttable_customkey="outbound"><span aria-hidden="true">&#x25B2;</span><span class="fm-visually-hidden">Outbound</span></td>
 <?php } ?>
           </tr>
 <?php } ?>
@@ -498,41 +530,61 @@ foreach ($data['peers'] as $peer) {
     <?php liveEnd('peers'); ?></div>
     <nav id="peer-pager" class="pager" aria-label="Peer table pages" hidden></nav>
   </div>
+  </div>
 </section>
 <?php } // end peer info ?>
 </main>
 
-<footer id="footer">
-  <p>Powered by <a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">FMCE Node Status</a>, an open-source status page for Bitcoin nodes. &copy; 2023–2026 FMCE Concept UG, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
-  <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), modified by <a href="https://fmce.de" target="_blank" rel="noopener noreferrer">FMCE Concept UG</a>.</p>
-  <p>Please send donations for this software to: <a href="https://mempool.space/address/<?php echo rawurlencode(NODE_STATUS_DONATION_ADDRESS); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml(NODE_STATUS_DONATION_ADDRESS); ?></a></p>
-<?php if ($collectorJobs['geolocation']['enabled']) { /* same switch as the collector job */ ?>
-  <p>IP Geolocation by <a href="https://www.ip2location.io" target="_blank" rel="noopener noreferrer">IP2Location.io</a>.</p>
+<footer class="fm-footer">
+  <div class="fm-container">
+    <div class="fm-grid">
+      <div class="fm-span-8 site-footer__about">
+        <p>Powered by <a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">FMCE Node Status</a>, an open-source status page for Bitcoin nodes.</p>
+        <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), modified by <a href="https://fmce.de" target="_blank" rel="noopener noreferrer">FMCE Concept UG</a>.</p>
+        <p>Please send donations for this software to: <a href="https://mempool.space/address/<?php echo rawurlencode(NODE_STATUS_DONATION_ADDRESS); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml(NODE_STATUS_DONATION_ADDRESS); ?></a></p>
+      </div>
+<?php $showGithub = ($config['display_github_notice'] ?? false) === true;
+if ($legalLinks || $showGithub) { ?>
+      <nav class="fm-span-4 site-footer__links" aria-label="Footer links">
+        <ul>
+<?php foreach ($legalLinks as $legal) { ?>
+          <li><a href="<?php echo escHtml($legal['url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml($legal['label']); ?></a></li>
 <?php } ?>
-<?php if ($collectorJobs['btcnodes']['enabled']) { /* same switch as the collector job */ ?>
-  <p>Node ranking by <a href="https://btcnodes.io/" target="_blank" rel="noopener noreferrer">btcnodes.io</a>.</p>
+<?php if ($showGithub) { ?>
+          <li><a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">Fork me on GitHub</a></li>
 <?php } ?>
-<?php if (($config['display_github_notice'] ?? false) === true) { ?>
-  <p><a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">Fork me on GitHub</a></p>
+        </ul>
+      </nav>
 <?php } ?>
-<?php if ($legalLinks) { ?>
-  <p class="legal-links"><?php
-    $items = [];
-    foreach ($legalLinks as $legal) {
-        $items[] = '<a href="' . escHtml($legal['url']) . '" target="_blank" rel="noopener noreferrer">' . escHtml($legal['label']) . '</a>';
-    }
-    echo implode(' &middot; ', $items); ?></p>
+    </div>
+<?php /* Data sources: same switches as the collector jobs */
+$showGeoSource = $collectorJobs['geolocation']['enabled'];
+$showBtcnodes  = $collectorJobs['btcnodes']['enabled'];
+if ($showGeoSource || $showBtcnodes) { ?>
+    <div class="site-footer__sources fm-small">
+<?php if ($showGeoSource) { ?>
+      <p>IP Geolocation by <a href="https://www.ip2location.io" target="_blank" rel="noopener noreferrer">IP2Location.io</a>.</p>
 <?php } ?>
+<?php if ($showBtcnodes) { ?>
+      <p>Node ranking by <a href="https://btcnodes.io/" target="_blank" rel="noopener noreferrer">btcnodes.io</a>.</p>
+<?php } ?>
+    </div>
+<?php } ?>
+    <div class="fm-footer__legal">
+      &copy; 2023–2026 FMCE Concept UG, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.
+    </div>
+  </div>
 </footer>
-</div>
 
-<button type="button" id="myBtn" class="back-to-top" aria-label="Go to top" title="Go to top" hidden>&uarr; Top</button>
-<?php if ($showCookieNotice) { ?>
+<button type="button" class="fm-to-top" data-to-top aria-label="Go to top" title="Go to top" hidden>
+  <svg class="fm-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<?php if ($showCookieNotice) { /* hidden without JavaScript: it could not be closed */ ?>
 
-<div id="cookieNotice" class="cookie-notice" role="region" aria-label="Cookie notice">
+<div class="fm-cookie-notice" data-cookie-notice role="region" aria-label="Cookie notice" hidden>
   <p>This site only uses technical cookies: they remember your dark/light choice and that you have seen this notice. No tracking.<?php
   if (preg_match('#^https?://#i', (string) $privacyUrl)) { ?> <a href="<?php echo escHtml($privacyUrl); ?>" target="_blank" rel="noopener noreferrer">Privacy policy</a><?php } ?></p>
-  <button type="button" id="cookieOk" class="btn">OK</button>
+  <button type="button" class="fm-btn fm-btn--primary fm-btn--sm" data-cookie-notice-ok>OK</button>
 </div>
 <?php } ?>
 </body>

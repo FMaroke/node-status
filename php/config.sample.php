@@ -87,8 +87,8 @@ $config = array(
     // UI
     'canonical_url'             => '',   // public URL of the page, best ending with '/' ('' = none); the header logo links here, also needed for 'share_image'
     'img_dir'                   => RUNTIME_DIR . '/img',   // must be the img/ folder of the web root (the page links img/...)
-    'site_logo_dark'            => 'img/cryptcoin-de-logo_dark.svg',    // '' = no logo
-    'site_logo_light'           => 'img/cryptcoin-de-logo_light.svg',
+    'site_logo_dark'            => 'img/cryptcoin-de-logo-kurz_dark.svg',    // '' = no logo
+    'site_logo_light'           => 'img/cryptcoin-de-logo-kurz_light.svg',
     'share_image'               => 'img/og-image_light.jpg',   // preview image for links in social media/messengers, 1200x630 px ('' = none; dark: img/og-image_dark.jpg)
     'display_ip'                => true,
     'display_free_disk_space'   => true,

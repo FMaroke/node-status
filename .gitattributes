@@ -3,4 +3,5 @@
 *.jpg binary
 *.gif binary
 *.woff binary
+*.woff2 binary
 *.zip binary

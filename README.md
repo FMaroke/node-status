@@ -190,7 +190,7 @@ All settings are in `php/config.php` (template: `php/config.sample.php`). The co
 |---|---|---|---|
 | `canonical_url` | string | `''` | public URL of the page, best ending with `/`; the logo links here, also needed for `share_image` |
 | `img_dir` | string | `RUNTIME_DIR . '/img'` | folder for the QR code image of the donation address; must be the `img/` folder of the web root (if the web server cannot write there, the image is embedded in the page) |
-| `site_logo_dark`, `site_logo_light` | string | `img/cryptcoin-de-logo_*.svg` | logo per theme (`''` = no logo) |
+| `site_logo_dark`, `site_logo_light` | string | `img/cryptcoin-de-logo-kurz_*.svg` | logo per theme (`''` = no logo, the header shows the title) |
 | `share_image` | string | `img/og-image_light.jpg` | preview image for links in social media and messengers, 1200 × 630 px (`''` = none) |
 | `display_ip` | bool | `true` | show the node address |
 | `display_free_disk_space` | bool | `true` | show the free disk space |

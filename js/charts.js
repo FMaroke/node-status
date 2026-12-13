@@ -6,7 +6,7 @@
  * which chartdata.php fills. There is no code for a single chart here, so a new
  * chart needs no change in this file.
  * Colours come from the CSS variables of the theme (--chart-* in css/style.css).
- * Google Charts is loaded once; charts are redrawn on window resize.
+ * Google Charts is loaded once; charts are redrawn on window resize and theme change.
  *
  * Copyright 2026 FMCE Concept UG - SPDX-License-Identifier: Apache-2.0
  * CoAuthor: Claude / Claude Code - Opus 5.5
@@ -291,6 +291,11 @@
   // The language sets month names and number symbols of the chart axes
   google.charts.load('current', { packages: ['corechart'], language: getFormat().language });
   google.charts.setOnLoadCallback(() => onReady(drawAllCharts));
+
+  // Dark/light switch (js/node-status.js): the colours are read again while drawing
+  document.addEventListener('themechange', () => {
+    if (google.visualization) drawAllCharts();
+  });
 
   let resizeTimer;
   window.addEventListener('resize', () => {

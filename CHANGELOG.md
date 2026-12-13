@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Design based on the FMCE web kit 1.3 (`css/fmce-design.css`): header, page head, footer,
+  theme button, Top button and cookie notice as on the FMCE websites; `css/style.css` only
+  holds the additions of the status page.
+- The theme changes without reloading the page.
+- Poppins as WOFF2 subset (about 12 KB per weight instead of 72 KB).
+
 ## 1.0.0 – unreleased
 
 First release of FMCE Node Status, a continuation of bitcoind-status by Craig Watson.

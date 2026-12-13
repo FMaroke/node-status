@@ -63,7 +63,9 @@
  *   localhost, Tor, I2P, CJDNS (isDarkPeer); "Version / Client" sorts by
  *   client name, then version numerically (peerAgentSortKey),
  * - rank and peer index of the node at btcnodes.io (readBtcnodesInfo,
- *   formatWithPrevious; data from the collector job "btcnodes").
+ *   formatWithPrevious; data from the collector job "btcnodes"),
+ * - images per theme (themeImages, getImageDimensions): the page contains the dark and
+ *   the light variant, CSS shows the right one, so no reload on a theme change.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -608,6 +610,77 @@ function formatUserAgent($subver) {
 function asset($path) {
     $file = dirname(__DIR__) . '/' . $path;   // web root = parent of php/
     return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
+/**
+ * getImageDimensions Returns width and height of an image in the web root
+ *
+ * The browser reserves the space of an image with width and height, so nothing
+ * moves when it arrives. SVG files are read from their root element (width and
+ * height without unit or in px, otherwise the viewBox).
+ *
+ * @param string $path Path relative to the web root, e.g. 'img/logo.svg'
+ *
+ * @return array|null ['width' => int, 'height' => int], null if unknown
+ */
+function getImageDimensions(string $path): ?array {
+    $file = dirname(__DIR__) . '/' . ltrim($path, '/');   // web root = parent of php/
+    if (!is_file($file)) {
+        return null;
+    }
+
+    if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'svg') {
+        $size = @getimagesize($file);   // "@": a broken image only loses its size attributes
+        return ($size === false || $size[0] < 1 || $size[1] < 1) ? null : array('width' => $size[0], 'height' => $size[1]);
+    }
+
+    $head = (string) @file_get_contents($file, false, null, 0, 4096);
+    if (!preg_match('/<svg\b[^>]*>/i', $head, $tag)) {
+        return null;
+    }
+    if (preg_match('/\swidth="([\d.]+)(?:px)?"/i', $tag[0], $w) && preg_match('/\sheight="([\d.]+)(?:px)?"/i', $tag[0], $h)) {
+        $width  = (float) $w[1];
+        $height = (float) $h[1];
+    } elseif (preg_match('/\sviewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/i', $tag[0], $box)) {
+        $width  = (float) $box[1];
+        $height = (float) $box[2];
+    } else {
+        return null;
+    }
+    if ($width < 1 || $height < 1) {
+        return null;
+    }
+    return array('width' => (int) round($width), 'height' => (int) round($height));
+}
+
+/**
+ * themeImages Returns the <img> element(s) of an image that can differ per theme
+ *
+ * With two different files both are written: the CSS classes fm-theme-dark-only and
+ * fm-theme-light-only show the one of the active theme. Files that do not exist
+ * are left out.
+ *
+ * @param string $dark  Image for the dark theme, relative to the web root ('' = none)
+ * @param string $light Image for the light theme ('' = none)
+ * @param string $alt   Alternative text ('' = decorative image)
+ *
+ * @return string HTML, '' if there is no image
+ */
+function themeImages(string $dark, string $light, string $alt): string {
+    $html = '';
+    foreach (array('dark' => $dark, 'light' => $light) as $theme => $path) {
+        if ($path === '' || !is_file(dirname(__DIR__) . '/' . ltrim($path, '/'))) {
+            continue;
+        }
+        if ($dark === $light && $theme === 'light') {
+            continue;   // same file for both themes: one element without a theme class is enough
+        }
+        $class = ($dark === $light) ? '' : ' class="fm-theme-' . $theme . '-only"';
+        $size  = getImageDimensions($path);
+        $size  = ($size === null) ? '' : ' width="' . $size['width'] . '" height="' . $size['height'] . '"';
+        $html .= '<img' . $class . ' src="' . escHtml($path) . '" alt="' . escHtml($alt) . '"' . $size . '>';
+    }
+    return $html;
 }
 
 /**

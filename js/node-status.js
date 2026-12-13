@@ -20,59 +20,101 @@
     });
   }
 
+  /**
+   * setCookie Stores a technical cookie for one year
+   *
+   * @param {string} name  Cookie name
+   * @param {string} value Simple value (letters only)
+   *
+   * @return {void}
+   */
+  const setCookie = (name, value) => {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = name + '=' + value + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure;
+  };
+
   /* ---------- Dark/Light switch ----------
-     The theme is rendered server-side (CSS tokens, chart scripts, node-link
-     images), so the choice is stored in a cookie and the page is reloaded.
-     The button shows the theme it switches to. */
-  const themeBtn = document.getElementById('themeBtn');
+     All colours and images follow <html data-theme>, so no reload is needed. The
+     cookie tells PHP the theme of the next page view. The event "themechange"
+     lets other scripts follow (js/charts.js draws the charts again). */
+  const root = document.documentElement;
+  const themeBtn = document.querySelector('[data-theme-toggle]');
   if (themeBtn) {
+    /**
+     * currentTheme Returns the active theme
+     *
+     * @return {string} 'dark' or 'light'
+     */
+    const currentTheme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
+    /**
+     * updateLabel Makes label and tooltip of the button name the theme it switches to
+     *
+     * @return {void}
+     */
+    const updateLabel = () => {
+      const label = currentTheme() === 'dark' ? themeBtn.dataset.labelToLight : themeBtn.dataset.labelToDark;
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.title = label;
+    };
     themeBtn.addEventListener('click', () => {
-      const next = themeBtn.dataset.themeCurrent === 'dark' ? 'light' : 'dark';
-      const secure = location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = 'theme=' + next + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure;
-      location.reload();
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      setCookie('theme', next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+      updateLabel();
+      document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
     });
+    updateLabel();
+    themeBtn.hidden = false;
   }
 
-  /* ---------- Back-to-top ---------- */
-  const topBtn = document.getElementById('myBtn');
+  /* ---------- Back-to-top and cookie notice ----------
+     The Top button appears after one screen height. The notice is shown until
+     "OK" is clicked (technical cookie "cookie_notice", then PHP leaves it out).
+     While it is visible, the Top button sits above it and the footer gets extra
+     room: the web kit reads the height from --fm-to-top-offset. */
+  const topBtn = document.querySelector('[data-to-top]');
+  const notice = document.querySelector('[data-cookie-notice]');
+  const noticeOk = document.querySelector('[data-cookie-notice-ok]');
+
   if (topBtn) {
     /**
      * toggle Shows the Top button only when the page is scrolled down
      *
      * @return {void}
      */
-    const toggle = () => { topBtn.hidden = window.scrollY <= 20; };
+    const toggle = () => { topBtn.hidden = window.scrollY < window.innerHeight; };
     window.addEventListener('scroll', toggle, { passive: true });
-    topBtn.addEventListener('click', () => window.scrollTo({ top: 0 }));
+    topBtn.addEventListener('click', (event) => {
+      window.scrollTo({ top: 0 });
+      // Keyboard (detail 0): go on at the top instead of on the button that is hidden now
+      const main = document.getElementById('container');
+      if (event.detail === 0 && main) main.focus({ preventScroll: true });
+    });
     toggle();
   }
 
-  /* ---------- Cookie notice ----------
-     Shown until "OK" is clicked. The click is remembered in the technical
-     cookie "cookie_notice" (1 year), so PHP does not output the notice again.
-     While the notice is shown, the Top button sits above it and the page gets
-     extra space at the bottom, so the notice never hides the footer. */
-  const notice = document.getElementById('cookieNotice');
-  const noticeOk = document.getElementById('cookieOk');
   if (notice && noticeOk) {
     /**
-     * placeTopBtn Moves the Top button above the cookie notice and keeps space for it
+     * placeAboveNotice Writes the height of the cookie notice to --fm-to-top-offset
      *
      * @return {void}
      */
-    const placeTopBtn = () => {
-      const space = notice.isConnected ? (notice.offsetHeight + 32) + 'px' : '';
-      if (topBtn) topBtn.style.bottom = space;
-      document.body.style.paddingBottom = space;
+    const placeAboveNotice = () => {
+      if (notice.isConnected) {
+        root.style.setProperty('--fm-to-top-offset', (notice.offsetHeight + 12) + 'px');
+      } else {
+        root.style.removeProperty('--fm-to-top-offset');
+      }
     };
-    placeTopBtn();
-    window.addEventListener('resize', placeTopBtn);
+    notice.hidden = false;
+    placeAboveNotice();
+    window.addEventListener('resize', placeAboveNotice);
     noticeOk.addEventListener('click', () => {
-      const secure = location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = 'cookie_notice=ok; Max-Age=31536000; Path=/; SameSite=Lax' + secure;
+      setCookie('cookie_notice', 'ok');
       notice.remove();
-      placeTopBtn();
+      placeAboveNotice();
     });
   }
 })();
