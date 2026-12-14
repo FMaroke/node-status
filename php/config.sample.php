@@ -240,11 +240,12 @@ $config = array(
     // a folder (/en/, /de/) and a switch in the header. One language = no switch.
     'languages'                 => ['en'],
     // Settings that differ per language: they replace the settings of the same name in this file, e.g. title_text,
-    // intro_text, site_slogan, format_date, format_time, format_decimal_point, format_thousands_sep, imprint_url
+    // intro_text, share_image, site_slogan, format_date, format_time, format_decimal_point, format_thousands_sep, imprint_url
     'language_config'           => [
         'de' => [
             'title_text' => 'Mein Bitcoin-Node - Status',
             'intro_text' => 'Dieser Bitcoin-Node läuft rund um die Uhr und unterstützt das weltweite Bitcoin-Netzwerk.',
+            'share_image' => 'img/og-image_de_light.jpg',
         ],
         // 'en' => ['format_date' => 'Y-m-d', 'format_decimal_point' => '.', 'format_thousands_sep' => ','],
     ],

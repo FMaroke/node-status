@@ -259,7 +259,7 @@ Every job has `enabled` and `interval` (seconds, minimum 60); most have `file`.
 | `format_language` | string | `de` | language of the chart axes, e.g. `en` |
 | `timezone` | string | `Europe/Berlin` | time zone of the page; an unknown name falls back to the server default |
 | `languages` | array | `['en']` | languages of the page, the first one has the main address (see [Languages](#languages)) |
-| `language_config` | array | texts for `de` | settings per language, e.g. `title_text`, `intro_text`, `format_date` |
+| `language_config` | array | texts for `de` | settings per language, e.g. `title_text`, `intro_text`, `share_image`, `format_date` |
 | `css_style` | string | `light` | default theme, `light` or `dark` (visitors can switch) |
 | `debug` | bool | `false` | show collector error messages on the page (can contain host names) |
 | `display_imprint`, `imprint_url` | bool, string | `true`, `https://example.com/imprint` | imprint link in the footer |
