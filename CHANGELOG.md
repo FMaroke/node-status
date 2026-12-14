@@ -24,6 +24,7 @@
 - Bitcoin icon and favicon from web3icons; unused `img/favicon.png` and `img/logo.png` removed.
 
 ### Fixed
+- Phones: a long host name in the page title no longer makes the page scroll sideways.
 - Screens of about 760 to 960 px: the peer table no longer makes the whole page scroll sideways.
 
 ## 1.0.0 – unreleased

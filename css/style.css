@@ -151,6 +151,9 @@ p.cache {
   background: var(--alert-bg); border: 1px solid var(--danger); border-radius: var(--radius-md);
 }
 
+/* A long host name in the title breaks on phones instead of widening the page */
+#page-title { overflow-wrap: anywhere; }
+
 /* ========== Footer ========== */
 .site-footer__about { display: grid; gap: var(--space-3); align-content: start; overflow-wrap: anywhere; }
 /* "modified by ..." always starts a new line, so the break is the same on every width */
