@@ -540,7 +540,7 @@ foreach ($data['peers'] as $peer) {
     <div class="fm-grid">
       <div class="fm-span-8 site-footer__about">
         <p>Powered by <a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">FMCE Node Status</a>, an open-source status page for Bitcoin nodes.</p>
-        <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), modified by <a href="https://fmce.de" target="_blank" rel="noopener noreferrer">FMCE Concept UG</a>.</p>
+        <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), <span class="site-footer__line">modified by <a href="https://fmce.de" target="_blank" rel="noopener noreferrer">FMCE Concept UG</a>.</span></p>
         <p>Please send donations for this software to: <a href="https://mempool.space/address/<?php echo rawurlencode(NODE_STATUS_DONATION_ADDRESS); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml(NODE_STATUS_DONATION_ADDRESS); ?></a></p>
       </div>
 <?php $showGithub = ($config['display_github_notice'] ?? false) === true;

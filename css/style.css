@@ -149,7 +149,8 @@ p { margin: 0; }
 }
 .link-button:hover { color: var(--primary-hover); }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+/* position: relative keeps the visually hidden texts of the table inside the scroll area */
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .flag { display: inline-block; vertical-align: middle; }   /* size/sprite: flags.css */
 
 table { width: 100%; margin: 0 auto; border-collapse: collapse; background: var(--surface); }
@@ -214,6 +215,8 @@ p.cache {
 
 /* ========== Footer ========== */
 .site-footer__about { display: grid; gap: var(--space-3); align-content: start; overflow-wrap: anywhere; }
+/* "modified by ..." always starts a new line, so the break is the same on every width */
+.site-footer__line { display: block; }
 .site-footer__links ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .site-footer__sources { display: grid; gap: var(--space-1); margin-top: var(--space-5); color: var(--text-subtle); }
 /* Below 1400 px the fixed Top button can lie over the content: room below the last footer line */
