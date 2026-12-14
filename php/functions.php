@@ -82,9 +82,7 @@ require_once __DIR__ . '/data_lib.php';
 
 $default_app_title = 'Bitcoin Node Status';
 
-// Software version and repositories (meta generator, structured data, footer)
-const NODE_STATUS_VERSION       = '1.1.0';
-const NODE_STATUS_REPO          = 'https://github.com/FMaroke/node-status';
+// Original project (structured data, footer). NODE_STATUS_VERSION and NODE_STATUS_REPO: php/data_lib.php
 const NODE_STATUS_ORIGINAL_REPO = 'https://github.com/craigwatson/bitcoind-status';
 
 // Format of the page cache (data/nodestat-status.cache). Raise it by 1 whenever

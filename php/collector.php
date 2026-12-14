@@ -84,7 +84,8 @@ const COLLECTOR_PEER_TYPES = [
     'btcd'         => 'btcd',
 ];
 
-const COLLECTOR_USER_AGENT = 'FMCE-Node-Status/1.0 (+https://github.com/FMaroke/node-status)';
+// Name in requests to other services, always with the current version (php/data_lib.php)
+const COLLECTOR_USER_AGENT = 'FMCE-Node-Status/' . NODE_STATUS_VERSION . ' (+' . NODE_STATUS_REPO . ')';
 
 /**
  * CollectorJobDeferred A job that must not run now (e.g. the request limit of an API is reached)

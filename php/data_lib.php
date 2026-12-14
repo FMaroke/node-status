@@ -28,6 +28,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/language.php';   // t() in getChartDefinitions()
 
+// RELEASE: raise the version here and nowhere else. The page (meta generator, structured
+// data, page cache) and the collector (user agent) take it from this constant.
+// Release checklist: .claude/skills/fmce-php-style/SKILL.md, section "Release".
+const NODE_STATUS_VERSION = '1.1.0';
+const NODE_STATUS_REPO    = 'https://github.com/FMaroke/node-status';
+
 // btcnodes.io allows 10 API requests per day and IP address (then HTTP 429).
 // The collector sends at most BTCNODES_MAX_REQUESTS in any 24 hours, also with
 // --force or --job=, and never runs the job more often than every 3 hours.

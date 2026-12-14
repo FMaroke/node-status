@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The collector sends the current version in its user agent (was always `1.0`). The version
+  number is now in one place only (`php/data_lib.php`).
+
 ## 1.1.0 – 14 December 2026
 
 ### Added

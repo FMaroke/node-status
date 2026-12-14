@@ -238,7 +238,17 @@ When you touch a file, make sure its header contains the `CoAuthor:` line.
 - Data endpoints (`index.php?partial=1`, `chartdata.php`) send `X-Robots-Tag: noindex`.
 - The "Powered by FMCE Node Status" line stays in the footer (it also carries copyright
   and licence).
-- Raise `NODE_STATUS_VERSION` in `php/functions.php` with every release.
+
+## Release
+
+Check every point before a release is committed:
+
+1. Raise `NODE_STATUS_VERSION` in `php/data_lib.php`. It is the only place for the version
+   number; never write it anywhere else in the code (use the constant).
+2. `git grep -nE "Node-Status/[0-9]|Node Status [0-9]+\.[0-9]" -- '*.php' '*.js'` must find nothing.
+3. `CHANGELOG.md`: heading with the new version and the release date instead of "Unreleased".
+4. `README.md` describes all new config keys, with the defaults of `php/config.sample.php`.
+5. Renew preview images and screenshots if the design has changed (never with the full node IP).
 
 ## Before you finish
 
