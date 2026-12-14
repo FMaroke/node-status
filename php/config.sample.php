@@ -252,7 +252,7 @@ $config = array(
     // Other sites of the same operator (all optional, empty = off)
     // Hosts that understand the link parameters fm_lang and fm_theme: https links to them carry language and theme of
     // this page and open in the same tab, imprint/privacy links also carry fm_from (host of 'canonical_url').
-    // Links from these sites to this page may set the theme. Example: ['example.com', 'shop.example.com']
+    // Links from these sites to this page may set language and theme. Example: ['example.com', 'shop.example.com']
     'link_params_hosts'         => [],
     // List of sites in the footer. 'link': one URL or one URL per language, e.g. ['en' => 'https://example.com/en/', 'de' => 'https://example.com/']
     'footer_sites'              => [],
