@@ -16,7 +16,7 @@
     peersLink.addEventListener('click', () => {
       const hide = !peersPanel.hidden;
       peersPanel.hidden = hide;
-      peersLink.textContent = hide ? 'Show' : 'Hide';
+      peersLink.textContent = hide ? peersLink.dataset.labelShow : peersLink.dataset.labelHide;
       peersLink.setAttribute('aria-expanded', String(!hide));
     });
   }

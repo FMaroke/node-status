@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- English and German page, each with its own address, language switch, `hreflang` links, texts
+  and formats per language (`languages`, `language_config`). Without these keys the page stays English.
 - Slogan next to the header logo (`site_slogan`).
 - Values of every chart as a table to fold out (average, lowest and highest value per period).
 - Links to other sites of the operator can carry language and theme (`link_params_hosts`),

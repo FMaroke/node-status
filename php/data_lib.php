@@ -26,6 +26,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/language.php';   // t() in getChartDefinitions()
+
 // btcnodes.io allows 10 API requests per day and IP address (then HTTP 429).
 // The collector sends at most BTCNODES_MAX_REQUESTS in any 24 hours, also with
 // --force or --job=, and never runs the job more often than every 3 hours.
@@ -118,6 +120,8 @@ function collectorJobDefaults(string $dataDir): array {
  * chart needs only an entry here and a collector job that writes a time series
  * ({"request_time": int, "request_data": [{"time": int, "<value>": number}, ...]}).
  *
+ * Texts are English, the page translates them (php/language.php). A closure calls t() itself.
+ *
  * Settings per chart:
  * - order      int     position on the page (small numbers first)
  * - name       string  name in notices ("Fee chart: collecting data ...")
@@ -152,18 +156,20 @@ function getChartDefinitions(): array {
         ],
         'peer' => [
             'order' => 20, 'name' => 'Peer chart', 'job' => 'peercount',
-            'title' => static fn (array $job): string => 'Peers by client (' . (int) round($job['max_age'] / 86400) . ' days)',
+            'title' => static fn (array $job): string => t('Peers by client ({n} days)', ['n' => (int) round($job['max_age'] / 86400)]),
             'type' => 'line', 'legend' => 'top', 'value_type' => 'int', 'round' => null,
             'series' => 'auto', 'series_labels' => ['other' => 'Other'], 'label_with_count' => true,
             'decimals' => 0, 'unit' => '', 'color' => '', 'last' => 'sum',
         ],
         'fee' => [
             'order' => 30, 'name' => 'Fee chart', 'job' => 'fee',
-            'title' => static fn (array $job): string => 'Estimated fee (' . $job['conf_target']
-                     . ' block' . ($job['conf_target'] === 1 ? '' : 's') . ')',
+            'title' => static fn (array $job): string => t(
+                $job['conf_target'] === 1 ? 'Estimated fee ({n} block)' : 'Estimated fee ({n} blocks)',
+                ['n' => $job['conf_target']]
+            ),
             'type' => 'line', 'legend' => 'none', 'value_type' => 'float', 'round' => null,
             // The estimate mode is shown in the tooltip, so the title stays short
-            'series' => [['label' => static fn (array $job): string => 'Fee (sat/vB, ' . $job['estimate_mode'] . ')',
+            'series' => [['label' => static fn (array $job): string => t('Fee (sat/vB, {mode})', ['mode' => t((string) $job['estimate_mode'])]),
                           'value' => 'feerate']],
             'decimals' => 2, 'unit' => 'sat/vB', 'color' => '', 'last' => 'first',
         ],

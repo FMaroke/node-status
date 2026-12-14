@@ -18,6 +18,19 @@
   const pager = document.getElementById('peer-pager');
   if (!panel || !pager) return;
 
+  // Texts in the language of the page (data-texts, JSON written by html/template.php)
+  const texts = JSON.parse(pager.dataset.texts);
+
+  /**
+   * fill Puts values into the placeholders of a text
+   *
+   * @param {string} text   e.g. 'Page {page} of {pages}'
+   * @param {Object} values e.g. {page: 1, pages: 5}
+   *
+   * @return {string}
+   */
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, name) => String(values[name]));
+
   // Rows per page from config.php ('peers_per_page', 0 = all)
   let perPage = Math.max(0, parseInt(panel.dataset.perPage || '10', 10));
   let page    = 1;
@@ -86,14 +99,14 @@
     const select = document.createElement('select');
     label.className = 'site-pager__size';
     select.className = 'fm-select';
-    label.append('Rows: ', select);
+    label.append(texts.rows + ' ', select);
 
     const sizes = [10, 25, 50, 0];
     if (sizes.indexOf(perPage) === -1) sizes.unshift(perPage);
     sizes.forEach((size) => {
       const option = document.createElement('option');
       option.value = String(size);
-      option.textContent = size === 0 ? 'All' : String(size);
+      option.textContent = size === 0 ? texts.all : String(size);
       option.selected = (size === perPage);
       select.appendChild(option);
     });
@@ -137,8 +150,8 @@
     status.className = 'fm-pager__status';
     status.setAttribute('aria-live', 'polite');
     status.textContent = (perPage > 0)
-      ? 'Page ' + page + ' of ' + pages + ' · Peers ' + (first + 1) + '–' + last + ' of ' + total
-      : 'All ' + total + ' peers';
+      ? fill(texts.status, { page: page, pages: pages, first: first + 1, last: last, total: total })
+      : fill(texts.allPeers, { total: total });
 
     /**
      * go Returns the click handler of a navigation button
@@ -149,11 +162,11 @@
      */
     const go = (target) => () => { page = target; render(); };
     pager.append(
-      button('«', 'First page', page <= 1, go(1)),
-      button('‹', 'Previous page', page <= 1, go(page - 1)),
+      button('«', texts.first, page <= 1, go(1)),
+      button('‹', texts.previous, page <= 1, go(page - 1)),
       status,
-      button('›', 'Next page', page >= pages, go(page + 1)),
-      button('»', 'Last page', page >= pages, go(pages)),
+      button('›', texts.next, page >= pages, go(page + 1)),
+      button('»', texts.last, page >= pages, go(pages)),
       sizeChoice()
     );
   }

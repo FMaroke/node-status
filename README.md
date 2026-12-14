@@ -40,6 +40,8 @@ Live demo: https://node01.cryptcoin.de/
   as a table. More charts can be added with one definition (see [Adding a chart](#adding-a-chart)).
 - Optional: location of peers and node (ip2location.io), rank and Peer Index of the node
   at btcnodes.io.
+- English and German, each language with its own address; more languages with one file
+  (see [Languages](#languages)).
 - Dark and light theme, background refresh without reloading the page.
 - No requests to other services while the page is built: a cron job (the collector)
   fetches all data and stores it in `data/`.
@@ -256,6 +258,8 @@ Every job has `enabled` and `interval` (seconds, minimum 60); most have `file`.
 | `format_thousands_sep` | string | `.` | thousands separator (international: `,`) |
 | `format_language` | string | `de` | language of the chart axes, e.g. `en` |
 | `timezone` | string | `Europe/Berlin` | time zone of the page; an unknown name falls back to the server default |
+| `languages` | array | `['en']` | languages of the page, the first one has the main address (see [Languages](#languages)) |
+| `language_config` | array | texts for `de` | settings per language, e.g. `title_text`, `intro_text`, `format_date` |
 | `css_style` | string | `light` | default theme, `light` or `dark` (visitors can switch) |
 | `debug` | bool | `false` | show collector error messages on the page (can contain host names) |
 | `display_imprint`, `imprint_url` | bool, string | `true`, `https://example.com/imprint` | imprint link in the footer |
@@ -264,6 +268,27 @@ Every job has `enabled` and `interval` (seconds, minimum 60); most have `file`.
 | `footer_sites` | array | `[]` | list of sites in the footer, each with `name` and `link` (one URL, or one per language: `['en' => …, 'de' => …]`) |
 | `display_cookie_notice` | bool | `true` | small notice about the two technical cookies |
 | `admin_email` | string | `email@example.com` | contact address shown on errors (only if valid) |
+
+### Languages
+
+English and German are included. `'languages' => ['en']` shows only English.
+
+- `['en', 'de']`: English at `/`, German at `/de/`. `['de', 'en']`: German at `/`, English at
+  `/en/`. The header gets a language switch, search engines get `hreflang` links.
+- Your own texts and the display formats per language are set in `language_config`:
+
+  ```php
+  'language_config' => [
+      'de' => ['title_text' => 'Mein Bitcoin-Node - Status', 'intro_text' => '…'],
+      'en' => ['format_date' => 'Y-m-d', 'format_decimal_point' => '.', 'format_thousands_sep' => ','],
+  ],
+  ```
+- Changing the first language changes the content of the main address. Search engines need
+  some time to notice that.
+- Country names are translated with the PHP extension `intl`; without it they stay English.
+- **Another language**, e.g. French: copy `php/lang/de.php` to `php/lang/fr.php` and translate
+  the right side, copy the folder `de/` to `fr/` and change the code in `fr/index.php`, then add
+  `'fr'` to `languages`. Missing texts stay English.
 
 ### Links to your other sites
 
@@ -275,7 +300,8 @@ Only useful if you run more than one site. Off by default.
 - The imprint and privacy links also get `fm_from` with the host of `canonical_url`, so a
   shared legal page can show a link back.
 - The other way round, `https://node.example.com/?fm_theme=dark` stores the theme in the
-  cookie `theme` and redirects to the URL without the parameters. Other values are ignored.
+  cookie `theme` and redirects to the URL without the parameters; `fm_lang=de` leads to the
+  German page. Other values are ignored.
 
 ## Remote node and local node
 

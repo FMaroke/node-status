@@ -102,7 +102,7 @@
       const el = document.getElementById(id);
       if (!el || String(meta.updated) === el.dataset.updated) continue;
 
-      const res = await fetch('chartdata.php?format=json&stat=' + encodeURIComponent(meta.stat), { cache: 'no-store' });
+      const res = await fetch(root.dataset.chartUrl + encodeURIComponent(meta.stat) + '&format=json', { cache: 'no-store' });
       if (!res.ok) throw new Error('chart data ' + meta.stat + ': HTTP ' + res.status);
       window.fmceChartData = window.fmceChartData || {};
       window.fmceChartData[meta.stat] = await res.json();

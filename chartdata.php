@@ -29,7 +29,8 @@
  * - PHP errors are never shown (display_errors off unless 'debug' => true),
  * - strict_types; 'stat' is only accepted as a string (no warning for stat[]=x),
  * - generic for every chart of getChartDefinitions(): the data is stored in
- *   window.fmceChartData[<id>] (no variable or script per chart any more).
+ *   window.fmceChartData[<id>] (no variable or script per chart any more),
+ * - &lang=de: series names in the language of the page.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -63,6 +64,9 @@ if (isset($config) && is_array($config) && ($config['debug'] ?? false) === true)
     ini_set('display_errors', $serverDisplayErrors);
 }
 require_once __DIR__ . '/php/functions.php';
+
+// Language of the series names, same codes as in the address of the page
+applyLanguage(is_string($_GET['lang'] ?? null) ? $_GET['lang'] : '');
 
 $stat  = is_string($_GET['stat'] ?? null) ? $_GET['stat'] : '';   // stat[]=x is an array: unknown chart
 $known = array_keys(getChartDefinitions());   // chart ids

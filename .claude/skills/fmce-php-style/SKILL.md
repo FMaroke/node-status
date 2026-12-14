@@ -179,6 +179,15 @@ When you touch a file, make sure its header contains the `CoAuthor:` line.
   files written by `php/collector.php` (one cron job every minute, intervals per source
   in `$config['collector']`).
 
+## Texts and languages
+
+- The code contains the English text: `escHtml(t('Last updated'))`, values as placeholders
+  (`t('{n} days', ['n' => 5])`), links with `tHtml()`. Never build sentences from pieces.
+- Every new or changed text also goes into `php/lang/de.php` (German "Sie", "der Node").
+- Relative URLs in the HTML need `asset()` or `pagePrefix()`: the page also runs in `/de/`, `/en/`.
+- Texts for scripts come from PHP in `data-*` attributes. Error details for the admin
+  (`debug`, collector, logs) stay English.
+
 ## Links to other FMCE sites
 
 - Link parameters `fm_lang` (`en|de`), `fm_theme` (`dark|light`), `fm_from` (host, only on

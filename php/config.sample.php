@@ -35,7 +35,8 @@
  * - the donation line of the software in the footer is always shown (display_donation_text removed),
  * - collector jobs of charts and network height follow the display switches,
  * - rank and peer index from btcnodes.io (display_btcnodes_info, collector job 'btcnodes'),
- * - slogan next to the header logo (site_slogan).
+ * - slogan next to the header logo (site_slogan),
+ * - languages of the page (languages, language_config).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -235,6 +236,18 @@ $config = array(
     'imprint_url'               => 'https://example.com/imprint',    // replace with your imprint page
     'display_privacy'           => true,
     'privacy_url'               => 'https://example.com/privacy',    // replace with your privacy policy
+    // Languages of the page: 'en' and 'de' are included. The first one has the main address (/), every other one
+    // a folder (/en/, /de/) and a switch in the header. One language = no switch.
+    'languages'                 => ['en'],
+    // Settings that differ per language: they replace the settings of the same name in this file, e.g. title_text,
+    // intro_text, site_slogan, format_date, format_time, format_decimal_point, format_thousands_sep, imprint_url
+    'language_config'           => [
+        'de' => [
+            'title_text' => 'Mein Bitcoin-Node - Status',
+            'intro_text' => 'Dieser Bitcoin-Node läuft rund um die Uhr und unterstützt das weltweite Bitcoin-Netzwerk.',
+        ],
+        // 'en' => ['format_date' => 'Y-m-d', 'format_decimal_point' => '.', 'format_thousands_sep' => ','],
+    ],
     // Other sites of the same operator (all optional, empty = off)
     // Hosts that understand the link parameters fm_lang and fm_theme: https links to them carry language and theme of
     // this page and open in the same tab, imprint/privacy links also carry fm_from (host of 'canonical_url').

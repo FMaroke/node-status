@@ -30,7 +30,9 @@
  * - PHP errors are never shown (display_errors off unless 'debug' => true),
  * - the page is built in a buffer inside try/catch: on an error HTTP 503 with a
  *   short message (JSON {"error":"unavailable"} for ?partial=1), details in the log,
- * - links from other sites of the operator can bring the theme along (adoptLinkParams).
+ * - links from other sites of the operator can bring theme and language along (adoptLinkParams),
+ * - several languages: the main language at "/", others in folders such as "/de/"
+ *   ('languages', php/language.php).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -70,9 +72,22 @@ try {
     require_once __DIR__ . '/php/functions.php';
     require_once __DIR__ . '/php/phpqrcode.php';
 
+    // Language: de/index.php and en/index.php set $requestedLanguage, "/" is the main language
+    $requestedLanguage = $requestedLanguage ?? '';
+    pagePrefix($requestedLanguage === '' ? '' : '../');
+    applyLanguage($requestedLanguage);
+
     // Link from another site of the operator with fm_lang / fm_theme ('link_params_hosts')
     if (!$partial && adoptLinkParams()) {
         ob_end_clean();
+        exit;
+    }
+
+    // Folder of a language that is switched off or has the main address: go to the main address.
+    // 302, because the order of the languages can change.
+    if ($requestedLanguage !== '' && ($requestedLanguage !== pageLanguage() || pageLanguage() === getLanguages($config)[0])) {
+        ob_end_clean();
+        header('Location: ../', true, 302);
         exit;
     }
 
@@ -116,11 +131,13 @@ try {
         echo json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
     } else {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        // functions.php itself can be the reason for the error: then the texts stay English
+        $translate = static fn (string $text): string => function_exists('t') ? htmlspecialchars(t($text), ENT_QUOTES, 'UTF-8') : $text;
+        echo '<!DOCTYPE html><html lang="' . (function_exists('pageLanguage') ? pageLanguage() : 'en') . '"><head><meta charset="utf-8">'
            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-           . '<meta name="robots" content="noindex"><title>Status page unavailable</title></head><body>'
-           . '<h1>Status page temporarily unavailable</h1>'
-           . '<p>Please try again in a few minutes.</p>';
+           . '<meta name="robots" content="noindex"><title>' . $translate('Status page temporarily unavailable') . '</title></head><body>'
+           . '<h1>' . $translate('Status page temporarily unavailable') . '</h1>'
+           . '<p>' . $translate('Please try again in a few minutes.') . '</p>';
         if ($debug) {
             echo '<p>Error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</p>';
         }

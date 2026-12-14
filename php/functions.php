@@ -70,7 +70,8 @@
  *   (summarizeChartRows, formatChartTable),
  * - links between sites of the same operator can carry language and theme
  *   (adoptLinkParams, addLinkParams, 'link_params_hosts'), list of these sites in
- *   the footer (getFooterSites, 'footer_sites'); both off by default.
+ *   the footer (getFooterSites, 'footer_sites'); both off by default,
+ * - texts in several languages with t() (php/language.php, php/lang/).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -90,7 +91,7 @@ const NODE_STATUS_ORIGINAL_REPO = 'https://github.com/craigwatson/bitcoind-statu
 // getData() or the chart registry (displayChart) store other or more keys, or a
 // stored value changes its meaning, so that an old cache is not read after an
 // update. Together with NODE_STATUS_VERSION it is part of getConfigFingerprint().
-const NODE_STATUS_CACHE_FORMAT = 6;   // 4: 'btcnodes'; 5: btcnodes 'node'; 6: charts 'heading'/'series'/'values'
+const NODE_STATUS_CACHE_FORMAT = 7;   // 6: charts 'heading'/'series'/'values'; 7: one cache per language
 
 // Donation address of FMCE Concept UG for the software (footer, always shown).
 // Published in README.md for verification. Please keep it.
@@ -258,7 +259,9 @@ function readBtcnodesInfo(string $file) {
  */
 function formatWithPrevious($value, $previous, int $decimals): string {
     $text = formatNumber($value, $decimals);
-    return ($previous !== null) ? $text . ' (previous: ' . formatNumber($previous, $decimals) . ')' : $text;
+    return ($previous !== null)
+         ? t('{value} (previous: {previous})', array('value' => $text, 'previous' => formatNumber($previous, $decimals)))
+         : $text;
 }
 
 /**
@@ -507,7 +510,7 @@ function generateDonationImage() {
     $cacheDir = (string) $config['img_dir'];
     $fileName = 'donation-qr-' . md5($uri) . '.svg';
     $filePath = $cacheDir . '/' . $fileName;
-    $src      = 'img/' . $fileName;      // fixed URL: 'img_dir' must be the img/ folder of the web root
+    $src      = pagePrefix() . 'img/' . $fileName;      // fixed URL: 'img_dir' must be the img/ folder of the web root
 
     if (!is_file($filePath)) {
         $svg = buildQrSvg($uri);
@@ -523,10 +526,11 @@ function generateDonationImage() {
     }
 
     return "\n" . sprintf(
-        '<img class="qr" width="%d" height="%d"' . "\n" . 'src="%s"' . "\n" . 'alt="QR code for the Bitcoin donation address">',
+        '<img class="qr" width="%d" height="%d"' . "\n" . 'src="%s"' . "\n" . 'alt="%s">',
         (int) $config['donation_qr_width'],
         (int) $config['donation_qr_height'],
-        htmlspecialchars($src, ENT_QUOTES)
+        htmlspecialchars($src, ENT_QUOTES),
+        escHtml(t('QR code for the Bitcoin donation address'))
     ) . "\n";
 }
 
@@ -610,11 +614,11 @@ function formatUserAgent($subver) {
  *
  * @param string $path Path relative to the web root, e.g. 'css/style.css'
  *
- * @return string Path with ?v=<filemtime>
+ * @return string URL relative to the page shown, with ?v=<filemtime>
  */
 function asset($path) {
     $file = dirname(__DIR__) . '/' . $path;   // web root = parent of php/
-    return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+    return pagePrefix() . $path . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
 
 /**
@@ -683,7 +687,7 @@ function themeImages(string $dark, string $light, string $alt): string {
         $class = ($dark === $light) ? '' : ' class="fm-theme-' . $theme . '-only"';
         $size  = getImageDimensions($path);
         $size  = ($size === null) ? '' : ' width="' . $size['width'] . '" height="' . $size['height'] . '"';
-        $html .= '<img' . $class . ' src="' . escHtml($path) . '" alt="' . escHtml($alt) . '"' . $size . '>';
+        $html .= '<img' . $class . ' src="' . escHtml(pagePrefix() . $path) . '" alt="' . escHtml($alt) . '"' . $size . '>';
     }
     return $html;
 }
@@ -793,7 +797,6 @@ function adoptLinkParams(): bool {
         return false;
     }
 
-    // The page has only one language so far, so fm_lang is only removed from the URL
     $theme = $_GET['fm_theme'] ?? '';
     if (in_array($theme, array('dark', 'light'), true)) {
         setcookie('theme', $theme, array(
@@ -805,10 +808,12 @@ function adoptLinkParams(): bool {
         ));
     }
 
-    // './' = folder of this page: the target never contains text from the request path
+    // Relative target (folder of the language): it never contains text from the request path
+    $language = $_GET['fm_lang'] ?? '';
+    $language = in_array($language, getLanguages($config), true) ? $language : pageLanguage();
     $query = http_build_query(array_diff_key($_GET, array('fm_lang' => 1, 'fm_theme' => 1, 'fm_from' => 1)), '', '&', PHP_QUERY_RFC3986);
     header('Cache-Control: no-store');
-    header('Location: ./' . ($query !== '' ? '?' . $query : ''), true, 302);
+    header('Location: ' . languagePath($language) . ($query !== '' ? '?' . $query : ''), true, 302);
     return true;
 }
 
@@ -886,17 +891,15 @@ function getShareImage() {
  * @return string JSON, or '' if it could not be encoded
  */
 function getStructuredData($title, $description, $shareImage) {
-    global $config;
-
     $page = array(
         '@type'       => 'WebPage',
         'name'        => (string) $title,
         'description' => (string) $description,
-        'inLanguage'  => 'en',
+        'inLanguage'  => pageLanguage(),
         'isBasedOn'   => array('@id' => NODE_STATUS_REPO),
     );
-    $canonical = (string) ($config['canonical_url'] ?? '');
-    if (preg_match('#^https?://#i', $canonical)) {
+    $canonical = languageUrl(pageLanguage());
+    if ($canonical !== '') {
         $page['@id'] = $canonical . '#webpage';
         $page['url'] = $canonical;
     }
@@ -973,7 +976,7 @@ function getDisplayFormats() {
  */
 function formatNumber($value, $decimals = 0) {
     if (!is_numeric($value)) {
-        return 'n/a';
+        return t('n/a');
     }
     $formats = getDisplayFormats();
     return number_format((float) $value, (int) $decimals, $formats['decimal_point'], $formats['thousands_sep']);
@@ -1021,7 +1024,7 @@ function formatDateTime($timestamp) {
  */
 function formatBytes($bytes) {
     if (!is_numeric($bytes)) {
-        return 'n/a';
+        return t('n/a');
     }
     $units = array('B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB');
     $bytes = max(0.0, (float) $bytes);
@@ -1037,19 +1040,22 @@ function formatBytes($bytes) {
  * formatDuration Formats a number of seconds as "N days, hh:mm:ss"
  *
  * @param mixed $seconds Duration in seconds
+ * @param bool  $ago     true: as time in the past, '12 days, 04:05:06 ago'
  *
  * @return string e.g. '12 days, 04:05:06', or 'n/a' if $seconds is not numeric
  */
-function formatDuration($seconds) {
+function formatDuration($seconds, bool $ago = false) {
     if (!is_numeric($seconds)) {
-        return 'n/a';
+        return t('n/a');
     }
     $seconds = max(0, (int) $seconds);
     $days    = intdiv($seconds, 86400);
     $rest    = $seconds % 86400;
 
-    return formatNumber($days) . ($days === 1 ? ' day, ' : ' days, ')
-         . sprintf('%02d:%02d:%02d', intdiv($rest, 3600), intdiv($rest % 3600, 60), $rest % 60);
+    return t(($days === 1 ? '{n} day, {time}' : '{n} days, {time}') . ($ago ? ' ago' : ''), array(
+        'n'    => formatNumber($days),
+        'time' => sprintf('%02d:%02d:%02d', intdiv($rest, 3600), intdiv($rest % 3600, 60), $rest % 60),
+    ));
 }
 
 /**
@@ -1210,7 +1216,7 @@ function chartValue($point, $path) {
 }
 
 /**
- * chartText Returns a text setting of a chart: a fixed string or the result of a closure
+ * chartText Returns a text setting of a chart: a fixed string (translated) or the result of a closure
  *
  * @param mixed $text String or Closure(array $job): string
  * @param array $job  Settings of the collector job of the chart
@@ -1218,7 +1224,7 @@ function chartValue($point, $path) {
  * @return string
  */
 function chartText($text, $job) {
-    return ($text instanceof Closure) ? (string) $text($job) : (string) $text;
+    return ($text instanceof Closure) ? (string) $text($job) : t((string) $text);
 }
 
 /**
@@ -1264,7 +1270,7 @@ function buildChartRows($stat) {
         foreach ($columns as $column) {
             $value      = $isInt ? (int) ($newest[$column] ?? 0) : (float) ($newest[$column] ?? 0);
             $lastValue += $value;
-            $header[]   = (string) ($chart['series_labels'][$column] ?? $column);
+            $header[]   = isset($chart['series_labels'][$column]) ? t((string) $chart['series_labels'][$column]) : (string) $column;
         }
         $result['rows'][] = $header;
         foreach ($points as $point) {
@@ -1405,13 +1411,18 @@ function formatChartTable(array $table, array $chart): array {
         $rows[] = $row;
     }
 
-    $step   = $summary['step'];
-    $length = ($step >= 86400) ? intdiv($step, 86400) . ' day' : (($step >= 3600) ? intdiv($step, 3600) . ' hour' : intdiv($step, 60) . ' minute');
-    $length .= ((int) $length === 1) ? '' : 's';
+    $step        = $summary['step'];
+    $unitSeconds = ($step >= 86400) ? 86400 : (($step >= 3600) ? 3600 : 60);
+    $period      = formatTimeUnit(intdiv($step, $unitSeconds), $unitSeconds);
     return array(
-        'note' => 'Each row covers ' . $length . ($single ? '' : ': average, in brackets the lowest and highest value')
-                . '. Time zone: ' . date_default_timezone_get() . '.',
-        'head' => array_merge(array('Period from'), $single ? array('Average' . $unit, 'Lowest' . $unit, 'Highest' . $unit) : $names),
+        'note' => t(
+            $single ? 'Each row covers {period}.' : 'Each row covers {period}: average, in brackets the lowest and highest value.',
+            array('period' => $period)
+        ) . ' ' . t('Time zone: {zone}.', array('zone' => date_default_timezone_get())),
+        'head' => array_merge(
+            array(t('Period from')),
+            $single ? array(t('Average') . $unit, t('Lowest') . $unit, t('Highest') . $unit) : $names
+        ),
         'rows' => $rows,
     );
 }
@@ -1472,7 +1483,7 @@ function displayChart() {
                 'heading' => chartText($chart['title'], $job),   // title without the latest value
                 'values'  => formatChartTable($table, $chart),
                 'series'  => getLatestValues($table, $chart),
-                'aria'    => 'Chart: ' . $title,
+                'aria'    => t('Chart: {title}', array('title' => $title)),
                 'last'    => $table['last'],
                 'updated' => $table['updated'],
                 // Drawing settings for js/charts.js (data-chart attribute)
@@ -1489,9 +1500,12 @@ function displayChart() {
             );
             $charts['display'] = true;
         } elseif ($table['count'] === 0) {
-            $charts['notices'][] = $chart['name'] . ': no data yet.';
+            $charts['notices'][] = t('{chart}: no data yet.', array('chart' => t($chart['name'])));
         } else {
-            $charts['notices'][] = $chart['name'] . ': collecting data (' . $table['count'] . ' of ' . $min . ' data points).';
+            $charts['notices'][] = t(
+                '{chart}: collecting data ({count} of {min} data points).',
+                array('chart' => t($chart['name']), 'count' => $table['count'], 'min' => $min)
+            );
         }
     }
 
@@ -1500,43 +1514,38 @@ function displayChart() {
 
 
 /**
+ * formatTimeUnit Formats a number of time units, e.g. "5 minutes" or "1 day ago"
+ *
+ * @param int  $number  Number of units
+ * @param int  $seconds Length of the unit: year, month (30 days), day, hour, minute or second in seconds
+ * @param bool $ago     true: as time in the past
+ *
+ * @return string
+ */
+function formatTimeUnit(int $number, int $seconds, bool $ago = false): string {
+    $units = array(31536000 => 'year', 2592000 => 'month', 86400 => 'day', 3600 => 'hour', 60 => 'minute', 1 => 'second');
+    return t('{n} ' . $units[$seconds] . ($number === 1 ? '' : 's') . ($ago ? ' ago' : ''), array('n' => $number));
+}
+
+/**
  * elapsedTime Returns the time since a timestamp as text, e.g. "5 minutes"
  *
  * Plain text without HTML; the caller escapes it for the output.
  *
- * @param int $ptime Unix timestamp
+ * @param int  $ptime Unix timestamp
+ * @param bool $ago   true: "5 minutes ago"
  *
- * @return string Time ago text ('0 seconds' for timestamps in the future)
+ * @return string Text in the language of the page ('0 seconds' for timestamps in the future)
  */
-function elapsedTime(int $ptime) {
-    $etime = time() - $ptime;
+function elapsedTime(int $ptime, bool $ago = false): string {
+    $etime = max(0, time() - $ptime);
 
-    if ($etime < 1) {
-        return '0 seconds';
-    }
-
-    $a = array( 365 * 24 * 60 * 60  =>  'year',
-                 30 * 24 * 60 * 60  =>  'month',
-                      24 * 60 * 60  =>  'day',
-                           60 * 60  =>  'hour',
-                                60  =>  'minute',
-                                 1  =>  'second'
-                );
-    $a_plural = array( 'year'   => 'years',
-                       'month'  => 'months',
-                       'day'    => 'days',
-                       'hour'   => 'hours',
-                       'minute' => 'minutes',
-                       'second' => 'seconds'
-                );
-
-    foreach ($a as $secs => $str) {
-        $d = $etime / $secs;
-        if ($d >= 1) {
-            $r = round($d);
-            return $r . ' ' . ($r > 1 ? $a_plural[$str] : $str);
+    foreach (array(31536000, 2592000, 86400, 3600, 60) as $seconds) {
+        if ($etime >= $seconds) {
+            return formatTimeUnit((int) round($etime / $seconds), $seconds, $ago);
         }
     }
+    return formatTimeUnit($etime, 1, $ago);
 }
 
 /**
