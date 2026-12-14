@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 – unreleased
 
 ### Added
 - English and German page, each with its own address, language switch, `hreflang` links, texts
@@ -23,6 +23,7 @@
 - Key figures in the page head, charts over the full width, node details as cards.
 - Peer table on narrow screens: scrolls sideways, the address column stays visible.
 - Node links and donation moved below the peer table.
+- New preview images (`img/og-image_*.jpg`) and README screenshots.
 - Bitcoin icon and favicon from web3icons; unused `img/favicon.png` and `img/logo.png` removed.
 
 ### Fixed
