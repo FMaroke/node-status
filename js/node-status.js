@@ -12,6 +12,7 @@
   const peersLink = document.getElementById('peerslink');
   const peersPanel = document.getElementById('peerstable');
   if (peersLink && peersPanel) {
+    peersLink.hidden = false;
     peersLink.addEventListener('click', () => {
       const hide = !peersPanel.hidden;
       peersPanel.hidden = hide;

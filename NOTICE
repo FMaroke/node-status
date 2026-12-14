@@ -33,7 +33,7 @@ their own licenses:
    License: Apache License, Version 2.0 (SPDX-License-Identifier in the file).
    The loader fetches the chart library from www.gstatic.com at run time.
 
-5. Poppins font (fonts/Poppins-*.woff2 and *.woff), version 4.004
+5. Poppins font (fonts/Poppins-*.woff2), version 4.004
    Copyright 2020 The Poppins Project Authors, https://github.com/itfoundry/Poppins
    License: SIL Open Font License, Version 1.1 (fonts/OFL.txt).
    The WOFF2 files are a subset (Latin characters, punctuation, symbols).
@@ -45,6 +45,10 @@ their own licenses:
 
 7. Bitcoin logo (img/bitcoin_org_dark.svg, img/bitcoin_org_light.svg)
    Public domain, source: bitcoin.org; wordmark colour adapted.
+
+8. web3icons 4.0.62 (img/web3icons/btc.svg, btc.png made from it)
+   https://github.com/0xa3k5/web3icons
+   License: MIT (img/web3icons/LICENSE.txt).
 
 Other logos in img/ (blockchain.com, mempool.space, bitnodes.io, btcnodes.io,
 bitnod.es, CoinMarketCap, DSN, Blockstream) are trademarks of their owners and

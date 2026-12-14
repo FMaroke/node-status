@@ -67,7 +67,7 @@
   function button(symbol, label, disabled, onClick) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pager-btn';
+    btn.className = 'fm-btn fm-btn--secondary fm-btn--sm';
     btn.textContent = symbol;
     btn.title = label;
     btn.setAttribute('aria-label', label);
@@ -84,7 +84,8 @@
   function sizeChoice() {
     const label  = document.createElement('label');
     const select = document.createElement('select');
-    label.className = 'pager-size';
+    label.className = 'site-pager__size';
+    select.className = 'fm-select';
     label.append('Rows: ', select);
 
     const sizes = [10, 25, 50, 0];
@@ -133,7 +134,7 @@
     pager.hidden = false;
 
     const status = document.createElement('span');
-    status.className = 'pager-status';
+    status.className = 'fm-pager__status';
     status.setAttribute('aria-live', 'polite');
     status.textContent = (perPage > 0)
       ? 'Page ' + page + ' of ' + pages + ' · Peers ' + (first + 1) + '–' + last + ' of ' + total

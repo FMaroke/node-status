@@ -10,7 +10,14 @@
   theme button, Top button and cookie notice as on the FMCE websites; `css/style.css` only
   holds the additions of the status page.
 - The theme changes without reloading the page.
-- Poppins as WOFF2 subset (about 12 KB per weight instead of 72 KB).
+- Poppins as WOFF2 subset (about 12 KB per weight instead of 72 KB), WOFF files removed.
+- Key figures in the page head, charts over the full width, node details as cards.
+- Peer table on narrow screens: scrolls sideways, the address column stays visible.
+- Node links and donation moved below the peer table.
+- Bitcoin icon and favicon from web3icons.
+
+### Fixed
+- Screens of about 760 to 960 px: the peer table no longer makes the whole page scroll sideways.
 
 ## 1.0.0 – unreleased
 

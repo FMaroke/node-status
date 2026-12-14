@@ -57,7 +57,10 @@
  *   sorttable_numeric) and a sort key: client and version, inbound/outbound,
  * - FMCE web kit (css/fmce-design.css): header, page head with the title, footer,
  *   theme button, Top button and cookie notice as on the FMCE websites; logos and
- *   node link images for both themes (themeImages), so the theme changes without reload.
+ *   node link images for both themes (themeImages), so the theme changes without reload,
+ * - key figures in the page head, charts over the full width, node details as cards,
+ *   peer table scrolls sideways on narrow screens (address column stays visible),
+ *   node links and donation below the peer table, Bitcoin icon from web3icons.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -225,7 +228,8 @@ foreach ($rawLinks as $link) {
 
   </script>
 <?php } ?>
-  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="icon" href="img/web3icons/btc.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="img/web3icons/btc.svg" type="image/svg+xml">
 
   <?php /* Fonts of the first screen load together with the CSS, so the text does not jump */ ?>
   <link rel="preload" href="fonts/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -282,53 +286,35 @@ if (preg_match('#^https?://#i', (string) $logoHref)) { ?>
 <main id="container" tabindex="-1" data-refresh="<?php echo (int) $refresh['interval']; ?>" data-refresh-peers="<?php echo (int) $refresh['peers_every']; ?>">
 
 <section class="fm-section site-hero" aria-labelledby="page-title">
-  <div class="fm-container">
-    <div class="site-hero__text">
+  <div class="fm-container fm-grid">
+    <div class="fm-span-8 site-hero__text">
       <h1 id="page-title"><?php echo escHtml($pageTitle); ?></h1>
 <?php if ($hasIntro) { ?>
       <p class="fm-lead"><?php echo escHtml($introText); ?></p>
 <?php } ?>
     </div>
+    <aside class="fm-span-4" aria-labelledby="figures-title">
+      <div class="fm-card site-figures">
+        <h2 id="figures-title" class="fm-label site-figures__title"><img src="img/web3icons/btc.svg" alt="" width="24" height="24"> Node status</h2>
+        <div id="live-top"><?php liveStart(); ?>
+<?php if ($nodeMissing) { ?>
+          <p class="fm-card__text">No node data available yet.</p>
+<?php } else { ?>
+          <dl class="site-figures__list">
+            <div class="fm-stat"><dt class="fm-stat__label">Connections</dt><dd class="fm-stat__value"><?php echo escHtml(formatNumber($data['connections'] ?? null)); ?></dd></div>
+            <div class="fm-stat"><dt class="fm-stat__label"><?php
+              $showPercent = ($config['display_max_height'] ?? false) === true && isset($data['node_height_percent']);
+              echo $showPercent ? 'Node height (' . escHtml(formatNumber($data['node_height_percent'], 2)) . ' % of the network)' : 'Node height'; ?></dt><dd class="fm-stat__value"><?php echo escHtml(formatNumber($data['blocks'])); ?></dd></div>
+          </dl>
+<?php } ?>
+        <?php liveEnd('top'); ?></div>
+      </div>
+    </aside>
   </div>
 </section>
 
-<div class="fm-section site-section">
-  <div class="fm-container">
-    <div class="fm-trace" aria-hidden="true"></div>
-    <div class="node-layout">
-
-<aside class="node-side" aria-label="Donation and node links">
-<?php if ($hasDonation) { ?>
-  <section aria-labelledby="donate-title">
-    <h2 id="donate-title" class="fm-visually-hidden">Donate</h2>
-    <p class="donation">
-      Please support this Bitcoin node by donating to
-      <a href="https://mempool.space/address/<?php echo rawurlencode($config['donation_address']); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml($config['donation_address']); ?></a>
-    </p>
-    <?php echo generateDonationImage(); ?>
-  </section>
-<?php } else { ?>
-  <img src="img/logo.png" alt="Bitcoin Logo" class="logo">
-<?php } ?>
-
-<?php if ($nodeLinks) { ?>
-  <nav class="node-links" aria-labelledby="links-title">
-    <h2 id="links-title">Node Links</h2>
-    <ul>
-<?php foreach ($nodeLinks as $nl) { ?>
-      <li><a href="<?php echo escHtml($nl['link']); ?>" target="_blank" rel="noopener noreferrer"><?php
-        echo ($nl['image'] !== '') ? $nl['image'] : escHtml($nl['name']);
-      ?></a></li>
-<?php } ?>
-    </ul>
-  </nav>
-<?php } ?>
-</aside>
-
-<section class="node-main" aria-labelledby="stats-title">
-  <h2 id="stats-title" class="fm-visually-hidden">Node statistics</h2>
-
-  <div id="live-top"><?php liveStart(); ?>
+<div class="fm-container">
+  <div id="live-notices"><?php liveStart(); ?>
 <?php /* Page cache message (e.g. "Configuration or software version has changed"): only for the admin
          ('debug' => true). It is part of the refreshed area, so it disappears
          with the next background refresh. */
@@ -345,20 +331,18 @@ if (isset($cache_message) && $showDebug) { ?>
 <?php } } ?>
   </div>
 <?php } ?>
+  <?php liveEnd('notices'); ?></div>
+</div>
 
-<?php if ($nodeMissing) { ?>
-  <p class="notice-empty">No node data available yet.</p>
-<?php } else { ?>
-
-  <dl class="stats">
-    <div class="stat"><dt>Number of Connections:</dt><dd><?php echo escHtml(formatNumber($data['connections'] ?? null)); ?></dd></div>
-  </dl>
-
-<?php } /* end: node data available */ ?>
-  <?php liveEnd('top'); ?></div>
-
-<?php /* Charts according to the configuration (also shown if the node is offline). */
-if ($active_charts) { ?>
+<?php /* Charts according to the configuration (also shown if the node is offline). The element
+         live-chart-notices is always part of the page: js/refresh.js expects every part. */ ?>
+<section class="fm-section site-section<?php echo ($active_charts || $chartNotices) ? '' : ' site-section--empty'; ?>" aria-label="Charts">
+  <div class="fm-container">
+<?php if ($active_charts || $chartNotices) { ?>
+    <div class="fm-trace" aria-hidden="true"></div>
+    <h2 class="site-section__title">Charts</h2>
+<?php } ?>
+<?php if ($active_charts) { ?>
   <div id="charts" class="charts" data-format="<?php echo escHtml((string) json_encode(getChartFormat())); ?>">
 <?php foreach ($active_charts as $key => $chart) { /* js/charts.js draws every element with data-chart */ ?>
     <div id="<?php echo escHtml($key); ?>" class="chart" role="img" aria-label="<?php echo escHtml($chart['aria']); ?>" data-chart="<?php echo escHtml((string) json_encode($chart['config'])); ?>" data-title="<?php echo escHtml($chart['title']); ?>" data-last="<?php echo escHtml($chart['last'] ?? ''); ?>" data-updated="<?php echo (int) ($chart['updated'] ?? 0); ?>"></div>
@@ -374,37 +358,39 @@ if ($active_charts) { ?>
   </ul>
 <?php } ?>
   <?php liveEnd('chart-notices'); ?></div>
+  </div>
+</section>
 
-  <div id="live-stats"><?php liveStart(); ?>
-<?php if (!$nodeMissing) { ?>
-
-  <dl class="stats">
-    <div class="stat"><dt>Node Height:</dt><dd><?php
-      echo escHtml(formatNumber($data['blocks']));
-      if (($config['display_max_height'] ?? false) === true && isset($data['node_height_percent'])) {
-          echo ' (' . escHtml(formatNumber($data['node_height_percent'], 2)) . ' %)';
-      } ?></dd></div>
+<section class="fm-section site-section" aria-labelledby="details-title">
+  <div class="fm-container">
+    <div class="fm-trace" aria-hidden="true"></div>
+    <h2 id="details-title" class="site-section__title">Node Details</h2>
+    <div id="live-stats"><?php liveStart(); ?>
+<?php if ($nodeMissing) { ?>
+    <p class="fm-card__text">No node data available yet.</p>
+<?php } else { ?>
+    <dl class="site-details">
 <?php if (isset($data['max_height']) === true) { ?>
-    <div class="stat"><dt>Network Height:</dt><dd><?php echo escHtml(formatNumber($data['max_height'])); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Network height</dt><dd class="site-details__value"><?php echo escHtml(formatNumber($data['max_height'])); ?></dd></div>
 <?php } ?>
 <?php if (isset($data['difficulty']) && is_numeric($data['difficulty'])) { ?>
-    <div class="stat"><dt>Difficulty:</dt><dd><?php echo escHtml(formatNumber($data['difficulty'], 3)); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Difficulty</dt><dd class="site-details__value"><?php echo escHtml(formatNumber($data['difficulty'], 3)); ?></dd></div>
 <?php } ?>
 <?php if (!empty($config['display_ip'])) { ?>
-    <div class="stat"><dt>Node IP Address:</dt><dd><?php echo escHtml($data['node_ip']); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Node IP address</dt><dd class="site-details__value"><?php echo escHtml($data['node_ip']); ?></dd></div>
 <?php } ?>
 <?php if (!empty($config['display_version']) && isset($data['subversion'])) { ?>
-    <div class="stat"><dt>Node Version:</dt><dd><?php echo escHtml(formatUserAgent($data['subversion'])); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Node version</dt><dd class="site-details__value"><?php echo escHtml(formatUserAgent($data['subversion'])); ?></dd></div>
 <?php } ?>
 <?php if (!empty($config['display_protocolversion']) && isset($data['protocolversion'])) { ?>
-    <div class="stat"><dt>Protocol Version:</dt><dd><?php echo escHtml($data['protocolversion']); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Protocol version</dt><dd class="site-details__value"><?php echo escHtml($data['protocolversion']); ?></dd></div>
 <?php } ?>
 <?php if (array_key_exists('bitcoind_uptime', $data)) { /* null = not available */ ?>
-    <div class="stat"><dt>Bitcoin Daemon was restarted</dt><dd><?php echo is_int($data['bitcoind_uptime'] ?? null) ? escHtml(formatDuration($data['bitcoind_uptime'])) . ' ago' : 'Currently not available.'; ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Bitcoin daemon was restarted</dt><dd class="site-details__value"><?php echo is_int($data['bitcoind_uptime'] ?? null) ? escHtml(formatDuration($data['bitcoind_uptime'])) . ' ago' : 'Currently not available.'; ?></dd></div>
 <?php } ?>
 <?php if (isset($data['ip_location']) && strcmp($data['ip_location']['country_code'] ?? 'blank', 'blank') != 0) {
     $flagCode = preg_replace('/[^a-z0-9-]/', '', strtolower($data['ip_location']['country_code'])); ?>
-    <div class="stat"><dt>Node Location:</dt><dd><img src="img/blank.gif" class="flag flag-<?php echo $flagCode; ?>" alt=""> <?php echo escHtml($data['ip_location']['country_name']); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Node location</dt><dd class="site-details__value"><img src="img/blank.gif" class="flag flag-<?php echo $flagCode; ?>" alt=""> <?php echo escHtml($data['ip_location']['country_name']); ?></dd></div>
 <?php } ?>
 <?php if (array_key_exists('btcnodes', $data)) { /* null = no data yet */
     $bn = $data['btcnodes'];
@@ -418,61 +404,60 @@ if ($active_charts) { ?>
         $bnRank  = formatWithPrevious($bn['rank'], $bn['rank_previous'], 0);
         $bnIndex = formatWithPrevious($bn['peer_index'], $bn['peer_index_previous'], 4);
     } ?>
-    <div class="stat"><dt>btcnodes.io rank:</dt><dd><?php echo escHtml($bnRank); ?></dd></div>
-    <div class="stat"><dt>Peer index:</dt><dd><?php echo escHtml($bnIndex); ?><?php
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">btcnodes.io rank</dt><dd class="site-details__value"><?php echo escHtml($bnRank); ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Peer index</dt><dd class="site-details__value"><?php echo escHtml($bnIndex); ?><?php
       if ($bn !== null) {
           // Age of the data and link: node page "https://btcnodes.io/nodes/<ip>-<port>/" (checked by
           // the maintainer, 2026-11-23), but only if the page shows the node IP anyway (display_ip)
-          $bnUrl = ($bn['node'] !== null && !empty($config['display_ip'])) ? 'https://btcnodes.io/nodes/' . $bn['node'] . '/' : 'https://btcnodes.io/'; ?><br><span class="small">last update <?php echo escHtml(elapsedTime($bn['time'])); ?> ago, <a href="<?php echo escHtml($bnUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo ($bnUrl === 'https://btcnodes.io/') ? 'btcnodes.io' : 'node page at btcnodes.io'; ?></a></span><?php } ?></dd></div>
+          $bnUrl = ($bn['node'] !== null && !empty($config['display_ip'])) ? 'https://btcnodes.io/nodes/' . $bn['node'] . '/' : 'https://btcnodes.io/'; ?><span class="fm-small site-details__note">last update <?php echo escHtml(elapsedTime($bn['time'])); ?> ago, <a href="<?php echo escHtml($bnUrl); ?>" target="_blank" rel="noopener noreferrer"><?php echo ($bnUrl === 'https://btcnodes.io/') ? 'btcnodes.io' : 'node page at btcnodes.io'; ?></a></span><?php } ?></dd></div>
 <?php } ?>
 <?php if (isset($data['free_disk_space'])) { ?>
-    <div class="stat"><dt>Free Disk Space for Blockchain:</dt><dd><?php echo is_int($data['free_disk_space'] ?? null) ? escHtml(formatBytes($data['free_disk_space'])) : 'Currently not available.'; ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Free disk space for blockchain</dt><dd class="site-details__value"><?php echo is_int($data['free_disk_space'] ?? null) ? escHtml(formatBytes($data['free_disk_space'])) : 'Currently not available.'; ?></dd></div>
 <?php } ?>
 <?php if (!empty($data['data_time'])) { ?>
-    <div class="stat"><dt>Last Updated:</dt><dd><?php
-      echo escHtml(formatDateTime((int) $data['data_time']))
-         . ' (' . escHtml(elapsedTime((int) $data['data_time'])) . ' ago)'; ?></dd></div>
+    <div class="fm-card fm-stat"><dt class="fm-stat__label">Last updated</dt><dd class="site-details__value"><?php
+      echo escHtml(formatDateTime((int) $data['data_time'])); ?><span class="fm-small site-details__note"><?php echo escHtml(elapsedTime((int) $data['data_time'])); ?> ago</span></dd></div>
 <?php } ?>
-  </dl>
-<?php } /* end: if (!$nodeMissing) */ ?>
-  <?php liveEnd('stats'); ?></div>
-</section>
-    </div>
+    </dl>
+<?php } /* end: node data available */ ?>
+    <?php liveEnd('stats'); ?></div>
   </div>
-</div>
+</section>
+
 <?php if (($config['display_peer_info'] ?? false) === true && array_key_exists('peers', $data)) { ?>
 <section class="fm-section site-section" aria-labelledby="peers-title">
   <div class="fm-container">
   <div class="fm-trace" aria-hidden="true"></div>
-  <div class="section-head">
+  <div class="site-section__head">
     <h2 id="peers-title">Connected Peers</h2>
-    <span class="small">[<button type="button" id="peerslink" class="link-button" aria-expanded="true" aria-controls="peerstable">Hide</button>]</span>
+    <?php /* hidden until js/node-status.js runs: without JavaScript the button would do nothing */ ?>
+    <button type="button" id="peerslink" class="fm-btn fm-btn--secondary fm-btn--sm" aria-expanded="true" aria-controls="peerstable" hidden>Hide</button>
   </div>
 
   <div id="peerstable" data-per-page="<?php echo max(0, (int) ($config['peers_per_page'] ?? 10)); ?>">
     <div id="live-peers"><?php liveStart(); ?>
 <?php if (!is_array($data['peers'])) { ?>
-    <p class="small">The peer list is currently not available.</p>
+    <p class="fm-card__text">The peer list is currently not available.</p>
 <?php } elseif (!$data['peers']) { ?>
-    <p class="small">No peers connected.</p>
+    <p class="fm-card__text">No peers connected.</p>
 <?php } else { ?>
-    <p class="small sort-hint">Click on a column header to sort the table:</p>
-    <div class="table-wrap">
-      <table class="sortable">
+    <p class="fm-small sort-hint">Click on a column header to sort the table:</p>
+    <div class="fm-table-wrap site-peers" role="region" aria-labelledby="peers-title" tabindex="0">
+      <table class="fm-table sortable">
         <caption class="fm-visually-hidden">Currently connected peers</caption>
         <thead>
           <tr>
 <?php /* Every column names its sort type (sorttable_alpha / sorttable_numeric): sorttable.js
          would otherwise guess "numeric" for every column. The cells carry the sort keys. */ ?>
-            <th scope="col" class="sorttable_alpha">IP</th>
+            <th scope="col" class="sorttable_alpha ip">IP</th>
             <th scope="col" class="sorttable_numeric">Time Connected</th>
             <th scope="col" class="sorttable_alpha">Version / Client</th>
             <th scope="col" class="sorttable_numeric">Last Send</th>
             <th scope="col" class="sorttable_numeric">Last Receive</th>
-            <th scope="col" class="sorttable_numeric">Ping (ms)</th>
-            <th scope="col" class="sorttable_numeric">Bytes Sent</th>
-            <th scope="col" class="sorttable_numeric">Bytes Received</th>
-            <th scope="col" class="sorttable_alpha">Direction</th>
+            <th scope="col" class="sorttable_numeric fm-r">Ping (ms)</th>
+            <th scope="col" class="sorttable_numeric fm-r">Bytes Sent</th>
+            <th scope="col" class="sorttable_numeric fm-r">Bytes Received</th>
+            <th scope="col" class="sorttable_alpha dir">Direction</th>
           </tr>
         </thead>
         <tbody>
@@ -511,24 +496,24 @@ foreach ($data['peers'] as $peer) {
     $ping    = ($pingMs !== null) ? formatNumber($pingMs, 2) : 'Unavailable';
 ?>
           <tr>
-            <td data-label="IP" class="ip" sorttable_customkey="<?php echo escHtml($peer['addr_sort'] ?? ''); ?>"><?php echo $flagHtml . escHtml($peer['addr']); ?></td>
-            <td data-label="Time Connected" sorttable_customkey="<?php echo $times['conntime']['sort']; ?>"><?php echo escHtml($times['conntime']['text']); ?></td>
+            <td class="ip" sorttable_customkey="<?php echo escHtml($peer['addr_sort'] ?? ''); ?>"><?php echo $flagHtml . escHtml($peer['addr']); ?></td>
+            <td sorttable_customkey="<?php echo $times['conntime']['sort']; ?>"><?php echo escHtml($times['conntime']['text']); ?></td>
 <?php if ($agentFull === '') { ?>
-            <td data-label="Version / Client" sorttable_customkey="<?php echo escHtml($agentKey); ?>">n/a</td>
+            <td class="site-peers__agent" sorttable_customkey="<?php echo escHtml($agentKey); ?>">n/a</td>
 <?php } elseif ($agentShort !== $agent) { ?>
-            <td data-label="Version / Client" sorttable_customkey="<?php echo escHtml($agentKey); ?>"><span class="shortened" title="<?php echo escHtml($agentFull); ?>"><?php echo escHtml($agentText); ?></span></td>
+            <td class="site-peers__agent" sorttable_customkey="<?php echo escHtml($agentKey); ?>"><span class="shortened" title="<?php echo escHtml($agentFull); ?>"><?php echo escHtml($agentText); ?></span></td>
 <?php } else { ?>
-            <td data-label="Version / Client" sorttable_customkey="<?php echo escHtml($agentKey); ?>"><?php echo escHtml($agentFull); ?></td>
+            <td class="site-peers__agent" sorttable_customkey="<?php echo escHtml($agentKey); ?>"><?php echo escHtml($agentFull); ?></td>
 <?php } ?>
-            <td data-label="Last Send" sorttable_customkey="<?php echo $times['lastsend']['sort']; ?>"><?php echo escHtml($times['lastsend']['text']); ?></td>
-            <td data-label="Last Receive" sorttable_customkey="<?php echo $times['lastrecv']['sort']; ?>"><?php echo escHtml($times['lastrecv']['text']); ?></td>
-            <td data-label="Ping (ms)" sorttable_customkey="<?php echo ($pingMs !== null) ? round($pingMs, 2) : 999999; ?>"><?php echo escHtml($ping); ?></td>
-            <td data-label="Bytes Sent" sorttable_customkey="<?php echo $peer['bytessent']; ?>"><?php echo escHtml(formatBytes($peer['bytessent'])); ?></td>
-            <td data-label="Bytes Received" sorttable_customkey="<?php echo $peer['bytesrecv']; ?>"><?php echo escHtml(formatBytes($peer['bytesrecv'])); ?></td>
+            <td sorttable_customkey="<?php echo $times['lastsend']['sort']; ?>"><?php echo escHtml($times['lastsend']['text']); ?></td>
+            <td sorttable_customkey="<?php echo $times['lastrecv']['sort']; ?>"><?php echo escHtml($times['lastrecv']['text']); ?></td>
+            <td class="fm-r" sorttable_customkey="<?php echo ($pingMs !== null) ? round($pingMs, 2) : 999999; ?>"><?php echo escHtml($ping); ?></td>
+            <td class="fm-r" sorttable_customkey="<?php echo $peer['bytessent']; ?>"><?php echo escHtml(formatBytes($peer['bytessent'])); ?></td>
+            <td class="fm-r" sorttable_customkey="<?php echo $peer['bytesrecv']; ?>"><?php echo escHtml(formatBytes($peer['bytesrecv'])); ?></td>
 <?php if ($peer['inbound']) { ?>
-            <td data-label="Direction" class="dir dir-in" sorttable_customkey="inbound"><span aria-hidden="true">&#x25BC;</span><span class="fm-visually-hidden">Inbound</span></td>
+            <td class="dir dir-in" sorttable_customkey="inbound"><span aria-hidden="true">&#x25BC;</span><span class="fm-visually-hidden">Inbound</span></td>
 <?php } else { ?>
-            <td data-label="Direction" class="dir dir-out" sorttable_customkey="outbound"><span aria-hidden="true">&#x25B2;</span><span class="fm-visually-hidden">Outbound</span></td>
+            <td class="dir dir-out" sorttable_customkey="outbound"><span aria-hidden="true">&#x25B2;</span><span class="fm-visually-hidden">Outbound</span></td>
 <?php } ?>
           </tr>
 <?php } ?>
@@ -537,11 +522,41 @@ foreach ($data['peers'] as $peer) {
     </div>
 <?php } ?>
     <?php liveEnd('peers'); ?></div>
-    <nav id="peer-pager" class="pager" aria-label="Peer table pages" hidden></nav>
+    <nav id="peer-pager" class="fm-pager site-pager" aria-label="Peer table pages" hidden></nav>
   </div>
   </div>
 </section>
 <?php } // end peer info ?>
+
+<?php if ($nodeLinks || $hasDonation) { ?>
+<div class="fm-section site-section">
+  <div class="fm-container">
+    <div class="fm-trace" aria-hidden="true"></div>
+    <div class="site-support">
+<?php if ($nodeLinks) { ?>
+      <nav class="fm-card site-support__links" aria-labelledby="links-title">
+        <h2 id="links-title" class="fm-h3">Node Links</h2>
+        <ul>
+<?php foreach ($nodeLinks as $nl) { ?>
+          <li><a href="<?php echo escHtml($nl['link']); ?>" target="_blank" rel="noopener noreferrer"><?php echo ($nl['image'] !== '') ? $nl['image'] : escHtml($nl['name']); ?></a></li>
+<?php } ?>
+        </ul>
+      </nav>
+<?php } ?>
+<?php if ($hasDonation) { ?>
+      <section class="fm-card site-support__donation" aria-labelledby="donate-title">
+        <h2 id="donate-title" class="fm-h3">Donate</h2>
+        <p>
+          Please support this Bitcoin node by donating to
+          <a href="https://mempool.space/address/<?php echo rawurlencode($config['donation_address']); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml($config['donation_address']); ?></a>
+        </p>
+        <?php echo generateDonationImage(); ?>
+      </section>
+<?php } ?>
+    </div>
+  </div>
+</div>
+<?php } ?>
 </main>
 
 <footer class="fm-footer">
