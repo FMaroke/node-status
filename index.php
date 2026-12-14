@@ -29,7 +29,8 @@
  *   marked with X-Robots-Tag: noindex, so search engines do not index the JSON,
  * - PHP errors are never shown (display_errors off unless 'debug' => true),
  * - the page is built in a buffer inside try/catch: on an error HTTP 503 with a
- *   short message (JSON {"error":"unavailable"} for ?partial=1), details in the log.
+ *   short message (JSON {"error":"unavailable"} for ?partial=1), details in the log,
+ * - links from other sites of the operator can bring the theme along (adoptLinkParams).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -68,6 +69,12 @@ ob_start();
 try {
     require_once __DIR__ . '/php/functions.php';
     require_once __DIR__ . '/php/phpqrcode.php';
+
+    // Link from another site of the operator with fm_lang / fm_theme ('link_params_hosts')
+    if (!$partial && adoptLinkParams()) {
+        ob_end_clean();
+        exit;
+    }
 
     applyTimezone($config);   // unknown names are ignored (server default stays)
 

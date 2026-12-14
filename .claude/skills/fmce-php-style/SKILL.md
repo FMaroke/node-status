@@ -179,6 +179,15 @@ When you touch a file, make sure its header contains the `CoAuthor:` line.
   files written by `php/collector.php` (one cron job every minute, intervals per source
   in `$config['collector']`).
 
+## Links to other FMCE sites
+
+- Link parameters `fm_lang` (`en|de`), `fm_theme` (`dark|light`), `fm_from` (host, only on
+  imprint/privacy links) are active only with `link_params_hosts`; the default is empty (off).
+- Outgoing: write such links only with `addLinkParams()` and `linkTarget()`. Never in
+  canonical, JSON-LD or Open Graph. Incoming: `adoptLinkParams()` accepts listed values only,
+  sets the cookie `theme` and redirects (302) to the URL without the parameters.
+- Everything that is only true for FMCE (hosts, sites, legal pages) is configuration, never code.
+
 ## Data files (`data/`)
 
 - JSON. Snapshot files: `{ "request_time": int, "request_data": {...} }`.

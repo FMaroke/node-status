@@ -5,6 +5,8 @@
 ### Added
 - Slogan next to the header logo (`site_slogan`).
 - Values of every chart as a table to fold out (average, lowest and highest value per period).
+- Links to other sites of the operator can carry language and theme (`link_params_hosts`),
+  list of these sites in the footer (`footer_sites`). Both are off by default.
 - Data gaps are shown at their true length on the time axis.
 
 ### Changed
@@ -19,7 +21,7 @@
 - Key figures in the page head, charts over the full width, node details as cards.
 - Peer table on narrow screens: scrolls sideways, the address column stays visible.
 - Node links and donation moved below the peer table.
-- Bitcoin icon and favicon from web3icons.
+- Bitcoin icon and favicon from web3icons; unused `img/favicon.png` and `img/logo.png` removed.
 
 ### Fixed
 - Screens of about 760 to 960 px: the peer table no longer makes the whole page scroll sideways.

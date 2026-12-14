@@ -25,6 +25,7 @@
  * - display formats for date, time and numbers (format_*), replaces 'date_format',
  * - background refresh of the page (refresh_interval, refresh_peers_every),
  * - imprint / privacy links and cookie notice (display_imprint, display_privacy, display_cookie_notice),
+ * - other sites of the operator (link_params_hosts, footer_sites),
  * - peer table in pages (peers_per_page),
  * - long peer user agents shortened in the peer table (peer_agent_max_length),
  * - uptime, free disk space and geolocation fetched by the collector (no node_process_name,
@@ -229,11 +230,18 @@ $config = array(
     'timezone'                  => 'Europe/Berlin',
     'css_style'                 => 'light',   // default theme: 'light' or 'dark' (visitors can switch)
     'debug'                     => false,     // true: show collector error messages on the page (can contain host names)
-    // Legal links in the footer (open in a new tab). Not needed in every country: switch off with false.
+    // Legal links in the footer. Not needed in every country: switch off with false.
     'display_imprint'           => true,
     'imprint_url'               => 'https://example.com/imprint',    // replace with your imprint page
     'display_privacy'           => true,
     'privacy_url'               => 'https://example.com/privacy',    // replace with your privacy policy
+    // Other sites of the same operator (all optional, empty = off)
+    // Hosts that understand the link parameters fm_lang and fm_theme: https links to them carry language and theme of
+    // this page and open in the same tab, imprint/privacy links also carry fm_from (host of 'canonical_url').
+    // Links from these sites to this page may set the theme. Example: ['example.com', 'shop.example.com']
+    'link_params_hosts'         => [],
+    // List of sites in the footer. 'link': one URL or one URL per language, e.g. ['en' => 'https://example.com/en/', 'de' => 'https://example.com/']
+    'footer_sites'              => [],
     // Small notice (bottom right) about the two technical cookies (dark/light choice, notice seen); hidden after "OK"
     'display_cookie_notice'     => true,
     'admin_email'               => 'email@example.com',

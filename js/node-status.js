@@ -70,6 +70,17 @@
     themeBtn.hidden = false;
   }
 
+  /* ---------- Links to other sites of the operator ----------
+     PHP adds fm_lang and fm_theme to them ('link_params_hosts' in config.php):
+     fm_theme follows the theme button. */
+  document.addEventListener('themechange', (event) => {
+    document.querySelectorAll('a[href*="fm_theme="]').forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set('fm_theme', event.detail.theme);
+      link.href = url.href;
+    });
+  });
+
   /* ---------- Back-to-top and cookie notice ----------
      The Top button appears after one screen height. The notice is shown until
      "OK" is clicked (technical cookie "cookie_notice", then PHP leaves it out).

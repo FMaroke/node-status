@@ -260,8 +260,22 @@ Every job has `enabled` and `interval` (seconds, minimum 60); most have `file`.
 | `debug` | bool | `false` | show collector error messages on the page (can contain host names) |
 | `display_imprint`, `imprint_url` | bool, string | `true`, `https://example.com/imprint` | imprint link in the footer |
 | `display_privacy`, `privacy_url` | bool, string | `true`, `https://example.com/privacy` | privacy policy link in the footer |
+| `link_params_hosts` | array | `[]` | hosts of your other sites that understand the link parameters (see [Links to your other sites](#links-to-your-other-sites)); empty = off |
+| `footer_sites` | array | `[]` | list of sites in the footer, each with `name` and `link` (one URL, or one per language: `['en' => …, 'de' => …]`) |
 | `display_cookie_notice` | bool | `true` | small notice about the two technical cookies |
 | `admin_email` | string | `email@example.com` | contact address shown on errors (only if valid) |
+
+### Links to your other sites
+
+Only useful if you run more than one site. Off by default.
+
+- Links to the hosts in `link_params_hosts` (only `https`) get `fm_lang` (`en`/`de`) and
+  `fm_theme` (`dark`/`light`), so the other site can open in the same language and theme.
+  They open in the same tab.
+- The imprint and privacy links also get `fm_from` with the host of `canonical_url`, so a
+  shared legal page can show a link back.
+- The other way round, `https://node.example.com/?fm_theme=dark` stores the theme in the
+  cookie `theme` and redirects to the URL without the parameters. Other values are ignored.
 
 ## Remote node and local node
 

@@ -62,7 +62,9 @@
  *   peer table scrolls sideways on narrow screens (address column stays visible),
  *   node links and donation below the peer table, Bitcoin icon from web3icons,
  * - charts with TradingView Lightweight Charts from the own server (js/fmce-charts.js),
- *   title and latest value as text, values of every chart as a table to fold out.
+ *   title and latest value as text, values of every chart as a table to fold out,
+ * - links to other sites of the operator carry language and theme ('link_params_hosts'),
+ *   list of these sites in the footer ('footer_sites'); both off by default.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -73,6 +75,7 @@ $theme     = (($config['css_style'] ?? 'dark') === 'dark') ? 'dark' : 'light';
 if (isset($_COOKIE['theme']) && in_array($_COOKIE['theme'], ['dark', 'light'], true)) {
     $theme = $_COOKIE['theme'];
 }
+$language   = 'en';   // language of the page
 $otherTheme = ($theme === 'dark') ? 'light' : 'dark';
 
 // Header logo: path (relative to the web root) from config 'site_logo_dark' / 'site_logo_light'.
@@ -149,12 +152,13 @@ $refresh = getRefreshSettings();
 // Legal links (only valid http(s) URLs) and cookie notice
 $legalLinks = [];
 if (($config['display_imprint'] ?? true) === true && preg_match('#^https?://#i', (string) ($config['imprint_url'] ?? ''))) {
-    $legalLinks[] = ['label' => 'Imprint', 'url' => $config['imprint_url']];
+    $legalLinks[] = ['label' => 'Imprint', 'url' => addLinkParams((string) $config['imprint_url'], $language, $theme, true)];
 }
 if (($config['display_privacy'] ?? true) === true && preg_match('#^https?://#i', (string) ($config['privacy_url'] ?? ''))) {
-    $legalLinks[] = ['label' => 'Privacy policy', 'url' => $config['privacy_url']];
+    $legalLinks[] = ['label' => 'Privacy policy', 'url' => addLinkParams((string) $config['privacy_url'], $language, $theme, true)];
 }
-$privacyUrl       = (($config['display_privacy'] ?? true) === true) ? ($config['privacy_url'] ?? '') : '';
+$privacyUrl       = (($config['display_privacy'] ?? true) === true) ? addLinkParams((string) ($config['privacy_url'] ?? ''), $language, $theme, true) : '';
+$footerSites      = getFooterSites($language);
 $showCookieNotice = ($config['display_cookie_notice'] ?? true) === true && !isset($_COOKIE['cookie_notice']);
 
 // Charts: drop incomplete registry entries
@@ -186,14 +190,14 @@ foreach ($rawLinks as $link) {
     }
     $nodeLinks[] = [
         'name'  => $link['name'],
-        'link'  => $link['link'],
+        'link'  => addLinkParams($link['link'], $language, $theme),
         'image' => ($image !== '') ? themeImages($images['dark'], $images['light'], (string) $link['name']) : '',
     ];
 }
 
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="<?php echo $theme; ?>" data-brand="cryptcoin">
+<html lang="<?php echo $language; ?>" data-theme="<?php echo $theme; ?>" data-brand="cryptcoin">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -607,20 +611,29 @@ foreach ($data['peers'] as $peer) {
     <div class="fm-grid">
       <div class="fm-span-8 site-footer__about">
         <p>Powered by <a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">FMCE Node Status</a>, an open-source status page for Bitcoin nodes.</p>
-        <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), <span class="site-footer__line">modified by <a href="https://fmce.de" target="_blank" rel="noopener noreferrer">FMCE Concept UG</a>.</span></p>
+        <p>Based on <a href="<?php echo escHtml(NODE_STATUS_ORIGINAL_REPO); ?>" target="_blank" rel="noopener noreferrer">Bitcoin Daemon Status Page (bitcoind-status)</a> by Craig Watson (Apache License 2.0), <span class="site-footer__line">modified by <a href="<?php echo escHtml(addLinkParams('https://fmce.de/', $language, $theme)); ?>"<?php echo linkTarget('https://fmce.de/'); ?>>FMCE Concept UG</a>.</span></p>
         <p>Please send donations for this software to: <a href="https://mempool.space/address/<?php echo rawurlencode(NODE_STATUS_DONATION_ADDRESS); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml(NODE_STATUS_DONATION_ADDRESS); ?></a></p>
       </div>
 <?php $showGithub = ($config['display_github_notice'] ?? false) === true;
-if ($legalLinks || $showGithub) { ?>
+if ($legalLinks || $showGithub || $footerSites) { ?>
       <nav class="fm-span-4 site-footer__links" aria-label="Footer links">
+<?php if ($legalLinks || $showGithub) { ?>
         <ul>
 <?php foreach ($legalLinks as $legal) { ?>
-          <li><a href="<?php echo escHtml($legal['url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo escHtml($legal['label']); ?></a></li>
+          <li><a href="<?php echo escHtml($legal['url']); ?>"<?php echo linkTarget($legal['url']); ?>><?php echo escHtml($legal['label']); ?></a></li>
 <?php } ?>
 <?php if ($showGithub) { ?>
           <li><a href="<?php echo escHtml(NODE_STATUS_REPO); ?>" target="_blank" rel="noopener noreferrer">Fork me on GitHub</a></li>
 <?php } ?>
         </ul>
+<?php } ?>
+<?php if ($footerSites) { ?>
+        <ul aria-label="Our websites">
+<?php foreach ($footerSites as $site) { ?>
+          <li><a href="<?php echo escHtml(addLinkParams($site['link'], $language, $theme)); ?>"<?php echo linkTarget($site['link']); ?>><?php echo escHtml($site['name']); ?></a></li>
+<?php } ?>
+        </ul>
+<?php } ?>
       </nav>
 <?php } ?>
     </div>
@@ -653,7 +666,7 @@ if ($showGeoSource || $showBtcnodes || $active_charts) { ?>
 
 <div class="fm-cookie-notice" data-cookie-notice role="region" aria-label="Cookie notice" hidden>
   <p>This site only uses technical cookies: they remember your dark/light choice and that you have seen this notice. No tracking.<?php
-  if (preg_match('#^https?://#i', (string) $privacyUrl)) { ?> <a href="<?php echo escHtml($privacyUrl); ?>" target="_blank" rel="noopener noreferrer">Privacy policy</a><?php } ?></p>
+  if (preg_match('#^https?://#i', (string) $privacyUrl)) { ?> <a href="<?php echo escHtml($privacyUrl); ?>"<?php echo linkTarget($privacyUrl); ?>>Privacy policy</a><?php } ?></p>
   <button type="button" class="fm-btn fm-btn--primary fm-btn--sm" data-cookie-notice-ok>OK</button>
 </div>
 <?php } ?>

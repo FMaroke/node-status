@@ -67,7 +67,10 @@
  * - images per theme (themeImages, getImageDimensions): the page contains the dark and
  *   the light variant, CSS shows the right one, so no reload on a theme change,
  * - values of every chart as a table, summed up in up to 24 periods
- *   (summarizeChartRows, formatChartTable).
+ *   (summarizeChartRows, formatChartTable),
+ * - links between sites of the same operator can carry language and theme
+ *   (adoptLinkParams, addLinkParams, 'link_params_hosts'), list of these sites in
+ *   the footer (getFooterSites, 'footer_sites'); both off by default.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -707,6 +710,129 @@ function getPublicBaseUrl() {
     }
     // Cut off a file name such as index.php, keep the folder
     return preg_replace('#[^/]*$#', '', $canonical);
+}
+
+/**
+ * isLinkParamsHost Tells if a URL belongs to a site that understands the link parameters
+ *
+ * Only https links to the hosts in 'link_params_hosts' count (empty by default = feature off).
+ *
+ * @param string $url Complete URL
+ *
+ * @return bool
+ */
+function isLinkParamsHost(string $url): bool {
+    global $config;
+
+    $hosts = $config['link_params_hosts'] ?? array();
+    $parts = parse_url($url);
+    if (!is_array($hosts) || !is_array($parts) || strtolower($parts['scheme'] ?? '') !== 'https') {
+        return false;
+    }
+    return in_array(strtolower($parts['host'] ?? ''), array_map('strtolower', array_filter($hosts, 'is_string')), true);
+}
+
+/**
+ * addLinkParams Adds language and theme of this page to a link to a site in 'link_params_hosts'
+ *
+ * The other site opens in the same language and theme. js/node-status.js changes
+ * fm_theme when the visitor switches the theme. Any other URL is returned unchanged.
+ *
+ * @param string $url        Complete URL
+ * @param string $language   Language of the page, 'en' or 'de'
+ * @param string $theme      Active theme, 'dark' or 'light'
+ * @param bool   $withOrigin true: also add fm_from with the host of 'canonical_url' (imprint
+ *                           and privacy policy on the other site can then link back)
+ *
+ * @return string
+ */
+function addLinkParams(string $url, string $language, string $theme, bool $withOrigin = false): string {
+    if (!isLinkParamsHost($url)) {
+        return $url;
+    }
+    $fragment = (string) strstr($url, '#');
+    $base     = substr($url, 0, strlen($url) - strlen($fragment));
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+    $query['fm_lang']  = $language;   // replaces a value that is already in the URL
+    $query['fm_theme'] = $theme;
+    $ownHost = (string) parse_url((string) getPublicBaseUrl(), PHP_URL_HOST);
+    if ($withOrigin && $ownHost !== '') {
+        $query['fm_from'] = strtolower($ownHost);
+    }
+    return explode('?', $base, 2)[0] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . $fragment;
+}
+
+/**
+ * linkTarget Returns the attributes that open a link in a new tab
+ *
+ * Sites in 'link_params_hosts' belong together and open in the same tab.
+ *
+ * @param string $url Complete URL
+ *
+ * @return string HTML attributes with leading space, or ''
+ */
+function linkTarget(string $url): string {
+    return isLinkParamsHost($url) ? '' : ' target="_blank" rel="noopener noreferrer"';
+}
+
+/**
+ * adoptLinkParams Takes over fm_lang and fm_theme from a link of another site (see addLinkParams)
+ *
+ * The theme is stored in the cookie 'theme', like a click on the theme button. Then the
+ * visitor is sent to the same page without the parameters, so every page has only one URL.
+ * Does nothing while 'link_params_hosts' is empty. Other values than the allowed ones are ignored.
+ *
+ * @return bool true if a redirect has been sent: the caller must not write any output
+ */
+function adoptLinkParams(): bool {
+    global $config;
+
+    $isPage = in_array($_SERVER['REQUEST_METHOD'] ?? '', array('GET', 'HEAD'), true);
+    if (empty($config['link_params_hosts']) || !$isPage || (!isset($_GET['fm_lang']) && !isset($_GET['fm_theme']))) {
+        return false;
+    }
+
+    // The page has only one language so far, so fm_lang is only removed from the URL
+    $theme = $_GET['fm_theme'] ?? '';
+    if (in_array($theme, array('dark', 'light'), true)) {
+        setcookie('theme', $theme, array(
+            'expires'  => time() + 31536000,
+            'path'     => '/',
+            'samesite' => 'Lax',
+            'secure'   => !in_array(strtolower((string) ($_SERVER['HTTPS'] ?? '')), array('', 'off'), true),
+            'httponly' => false,   // js/node-status.js changes it with the theme button
+        ));
+    }
+
+    // './' = folder of this page: the target never contains text from the request path
+    $query = http_build_query(array_diff_key($_GET, array('fm_lang' => 1, 'fm_theme' => 1, 'fm_from' => 1)), '', '&', PHP_QUERY_RFC3986);
+    header('Cache-Control: no-store');
+    header('Location: ./' . ($query !== '' ? '?' . $query : ''), true, 302);
+    return true;
+}
+
+/**
+ * getFooterSites Returns the sites for the footer list ('footer_sites', empty by default)
+ *
+ * @param string $language Language of the page, 'en' or 'de'
+ *
+ * @return array List of ['name' => string, 'link' => string], only valid http(s) URLs
+ */
+function getFooterSites(string $language): array {
+    global $config;
+
+    $sites = array();
+    foreach ((array) ($config['footer_sites'] ?? array()) as $site) {
+        $link = is_array($site) ? ($site['link'] ?? '') : '';
+        if (is_array($link)) {
+            $link = $link[$language] ?? reset($link);   // one URL per language
+        }
+        if (!empty($site['name']) && is_string($link) && preg_match('#^https?://#i', $link)) {
+            $sites[] = array('name' => (string) $site['name'], 'link' => $link);
+        }
+    }
+    return $sites;
 }
 
 /**
