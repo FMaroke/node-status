@@ -78,8 +78,9 @@ p { margin: 0; }
 
 /* ========== Charts ========== */
 .charts { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+/* Same chart height on every screen (web kit: 300px on wide screens, too heavy for four charts) */
 /* minmax(0, ...): a wide table scrolls inside the card instead of widening it */
-.charts .fm-chart { align-content: start; grid-template-columns: minmax(0, 1fr); }
+.charts .fm-chart { --fm-chart-height: 220px; align-content: start; grid-template-columns: minmax(0, 1fr); }
 /* Values of a chart as a table (<details>), works without JavaScript */
 .site-values summary { width: fit-content; color: var(--primary); font-size: 14px; line-height: 22px; font-weight: 500; cursor: pointer; }
 .site-values summary:hover { color: var(--primary-hover); }
