@@ -367,7 +367,7 @@
       if (type.stacked) order.reverse();
       order.forEach((index) => {
         const options = Object.assign({
-          lineWidth: 2,
+          lineWidth: 1,
           priceLineVisible: false,
           lastValueVisible: names.length === 1,
           priceFormat: priceFormat(),
