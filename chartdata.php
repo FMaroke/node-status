@@ -1,7 +1,7 @@
 <?php
 /**
  * FMCE Node Status
- * Chart data endpoint (JavaScript data for the Google Charts).
+ * Chart data endpoint (JavaScript data for js/charts.js).
  *
  * @category File
  * @package  NodeStatus / BitcoinStatus

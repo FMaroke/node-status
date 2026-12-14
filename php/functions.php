@@ -65,7 +65,9 @@
  * - rank and peer index of the node at btcnodes.io (readBtcnodesInfo,
  *   formatWithPrevious; data from the collector job "btcnodes"),
  * - images per theme (themeImages, getImageDimensions): the page contains the dark and
- *   the light variant, CSS shows the right one, so no reload on a theme change.
+ *   the light variant, CSS shows the right one, so no reload on a theme change,
+ * - values of every chart as a table, summed up in up to 24 periods
+ *   (summarizeChartRows, formatChartTable).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -85,7 +87,7 @@ const NODE_STATUS_ORIGINAL_REPO = 'https://github.com/craigwatson/bitcoind-statu
 // getData() or the chart registry (displayChart) store other or more keys, or a
 // stored value changes its meaning, so that an old cache is not read after an
 // update. Together with NODE_STATUS_VERSION it is part of getConfigFingerprint().
-const NODE_STATUS_CACHE_FORMAT = 5;   // 3: peers 'network'/'addr_sort'; 4: 'btcnodes'; 5: btcnodes 'node'
+const NODE_STATUS_CACHE_FORMAT = 6;   // 4: 'btcnodes'; 5: btcnodes 'node'; 6: charts 'heading'/'series'/'values'
 
 // Donation address of FMCE Concept UG for the software (footer, always shown).
 // Published in README.md for verification. Please keep it.
@@ -925,7 +927,7 @@ function formatDuration($seconds) {
 }
 
 /**
- * phpDateToIcu Converts a PHP date() format into an ICU pattern (used by Google Charts)
+ * phpDateToIcu Converts a PHP date() format into an ICU pattern (used by js/fmce-charts.js)
  *
  * Only the common letters are converted; other letters are taken literally.
  *
@@ -956,7 +958,7 @@ function phpDateToIcu($format) {
 }
 
 /**
- * getChartFormat Returns the display formats for the Google Charts
+ * getChartFormat Returns the display formats for the charts (js/fmce-charts.js)
  *
  * 'datetime' is used in the tooltips, 'axis' and 'axis_time' for the labels of
  * the time axis. 'axis' is the configured date without the year, e.g. 'd.m.y'
@@ -1136,10 +1138,7 @@ function buildChartRows($stat) {
         foreach ($columns as $column) {
             $value      = $isInt ? (int) ($newest[$column] ?? 0) : (float) ($newest[$column] ?? 0);
             $lastValue += $value;
-            $label      = (string) ($chart['series_labels'][$column] ?? $column);
-            $header[]   = !empty($chart['label_with_count'])
-                        ? formatNumber($value, $chart['decimals']) . ' x ' . $label
-                        : $label;
+            $header[]   = (string) ($chart['series_labels'][$column] ?? $column);
         }
         $result['rows'][] = $header;
         foreach ($points as $point) {
@@ -1187,6 +1186,129 @@ function buildChartRows($stat) {
 }
 
 /**
+ * summarizeChartRows Sums up the data points of a chart in up to $maxPeriods periods
+ *
+ * The periods have a length that is easy to read (5 minutes to whole days) and
+ * start at the matching local time, e.g. 00:00, 08:00 and 16:00. Periods without
+ * data are left out.
+ *
+ * @param array $rows       Data rows of buildChartRows() without the header: [time in ms, value, ...]
+ * @param int   $maxPeriods Highest number of periods
+ *
+ * @return array ['step' => length of a period in seconds,
+ *               'periods' => newest first: ['time' => start (Unix time),
+ *                            'series' => one ['avg', 'min', 'max'] per series]]
+ */
+function summarizeChartRows(array $rows, int $maxPeriods = 24): array {
+    if ($rows === array()) {
+        return array('step' => 0, 'periods' => array());
+    }
+    $first = intdiv((int) $rows[0][0], 1000);
+    $last  = intdiv((int) $rows[count($rows) - 1][0], 1000);
+
+    // Shortest step that gives at most $maxPeriods periods (+1: the first one starts before the data)
+    $steps = array(300, 600, 900, 1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200, 86400);
+    $step  = 0;
+    foreach ($steps as $candidate) {
+        if (($last - $first) / $candidate + 1 <= $maxPeriods) {
+            $step = $candidate;
+            break;
+        }
+    }
+    if ($step === 0) {
+        $step = 86400 * (int) ceil(($last - $first) / 86400 / ($maxPeriods - 1));
+    }
+
+    $periods = array();
+    foreach ($rows as $row) {
+        $time  = intdiv((int) $row[0], 1000);
+        $local = $time + (int) date('Z', $time);                   // local clock time, so periods start at 00:00
+        $key   = intdiv($local, $step) * $step;
+        if (!isset($periods[$key])) {
+            $periods[$key] = array('time' => $time - ($local - $key), 'values' => array());
+        }
+        foreach (array_slice($row, 1) as $i => $value) {
+            $periods[$key]['values'][$i][] = $value;
+        }
+    }
+    krsort($periods);
+
+    $result = array();
+    foreach ($periods as $period) {
+        $series = array();
+        foreach ($period['values'] as $values) {
+            $series[] = array('avg' => array_sum($values) / count($values), 'min' => min($values), 'max' => max($values));
+        }
+        $result[] = array('time' => $period['time'], 'series' => $series);
+    }
+    return array('step' => $step, 'periods' => $result);
+}
+
+/**
+ * formatChartTable Builds the table "Show values as table" of a chart (texts only, no HTML)
+ *
+ * One series: columns average, lowest and highest. Several series: one column per
+ * series with the average and, if the value has changed, the range in brackets.
+ *
+ * @param array $table Result of buildChartRows()
+ * @param array $chart Chart settings (getChartDefinitions)
+ *
+ * @return array ['note' => string, 'head' => list of column titles, 'rows' => list of rows (texts)]
+ */
+function formatChartTable(array $table, array $chart): array {
+    $summary  = summarizeChartRows(array_slice($table['rows'], 1));
+    $decimals = (int) $chart['decimals'];
+    $average  = ($chart['value_type'] === 'int') ? $decimals + 1 : $decimals;   // average of whole numbers, e.g. 41,5
+    $names    = array_slice($table['rows'][0], 1);
+    $single   = count($names) === 1;
+    $unit     = ($chart['unit'] !== '') ? ' (' . $chart['unit'] . ')' : '';
+
+    $rows = array();
+    foreach ($summary['periods'] as $period) {
+        $row = array(formatDateTime($period['time']));
+        foreach ($period['series'] as $value) {
+            $avg = formatNumber($value['avg'], $average);
+            $min = formatNumber($value['min'], $decimals);
+            $max = formatNumber($value['max'], $decimals);
+            if ($single) {
+                array_push($row, $avg, $min, $max);
+            } else {
+                $row[] = ($value['min'] == $value['max']) ? $min : $avg . ' (' . $min . '–' . $max . ')';
+            }
+        }
+        $rows[] = $row;
+    }
+
+    $step   = $summary['step'];
+    $length = ($step >= 86400) ? intdiv($step, 86400) . ' day' : (($step >= 3600) ? intdiv($step, 3600) . ' hour' : intdiv($step, 60) . ' minute');
+    $length .= ((int) $length === 1) ? '' : 's';
+    return array(
+        'note' => 'Each row covers ' . $length . ($single ? '' : ': average, in brackets the lowest and highest value')
+                . '. Time zone: ' . date_default_timezone_get() . '.',
+        'head' => array_merge(array('Period from'), $single ? array('Average' . $unit, 'Lowest' . $unit, 'Highest' . $unit) : $names),
+        'rows' => $rows,
+    );
+}
+
+/**
+ * getLatestValues Returns name and newest value of every series of a chart (for the legend)
+ *
+ * @param array $table Result of buildChartRows() with at least one data row
+ * @param array $chart Chart settings (getChartDefinitions)
+ *
+ * @return array List of ['name' => string, 'value' => string ('' if the legend shows no values)]
+ */
+function getLatestValues(array $table, array $chart): array {
+    $newest = $table['rows'][count($table['rows']) - 1];
+    $series = array();
+    foreach (array_slice($table['rows'][0], 1) as $i => $name) {
+        $value    = !empty($chart['label_with_count']) ? formatNumber($newest[$i + 1], $chart['decimals']) : '';
+        $series[] = array('name' => (string) $name, 'value' => $value);
+    }
+    return $series;
+}
+
+/**
  * displayChart Decides which charts the page shows
  *
  * A chart is shown if it is switched on in config.php ("display_<id>_chart",
@@ -1221,6 +1343,9 @@ function displayChart() {
             $charts['chart_registry'][$id . '_chart'] = array(
                 'stat'    => $id,
                 'title'   => $title,
+                'heading' => chartText($chart['title'], $job),   // title without the latest value
+                'values'  => formatChartTable($table, $chart),
+                'series'  => getLatestValues($table, $chart),
                 'aria'    => 'Chart: ' . $title,
                 'last'    => $table['last'],
                 'updated' => $table['updated'],
@@ -1229,7 +1354,9 @@ function displayChart() {
                     'stat'     => $id,
                     'type'     => $chart['type'],
                     'legend'   => $chart['legend'],
+                    'legend_values' => !empty($chart['label_with_count']),
                     'decimals' => (int) $chart['decimals'],
+                    'unit'     => $chart['unit'],
                     'color'    => $chart['color'],
                     'axis'     => in_array($chart['axis'] ?? 'auto', array('date', 'time'), true) ? $chart['axis'] : 'auto',
                 ),

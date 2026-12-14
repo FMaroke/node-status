@@ -35,5 +35,5 @@ We will answer as soon as possible and publish a fix together with an advisory.
   rules are only provided as `.htaccess` files.
 - Information that the page shows on purpose (node address, peer addresses when
   masking is off, values from the node).
-- Problems in third-party services (Google Charts, ip2location.io, btcnodes.io,
-  CoinMarketCap, blockchain.info).
+- Problems in third-party services (ip2location.io, btcnodes.io, CoinMarketCap,
+  blockchain.info).

@@ -60,7 +60,9 @@
  *   node link images for both themes (themeImages), so the theme changes without reload,
  * - key figures in the page head, charts over the full width, node details as cards,
  *   peer table scrolls sideways on narrow screens (address column stays visible),
- *   node links and donation below the peer table, Bitcoin icon from web3icons.
+ *   node links and donation below the peer table, Bitcoin icon from web3icons,
+ * - charts with TradingView Lightweight Charts from the own server (js/fmce-charts.js),
+ *   title and latest value as text, values of every chart as a table to fold out.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -238,6 +240,10 @@ foreach ($rawLinks as $link) {
   <link rel="stylesheet" href="<?php echo escHtml(asset('css/fmce-design.css')); ?>">
   <link rel="stylesheet" href="<?php echo escHtml(asset('css/style.css')); ?>">
   <link rel="stylesheet" href="<?php echo escHtml(asset('css/flags.css')); ?>">
+<?php if ($active_charts) { ?>
+  <link rel="stylesheet" href="<?php echo escHtml(asset('css/fmce-charts.css')); ?>">
+  <noscript><link rel="stylesheet" href="<?php echo escHtml(asset('css/nojs.css')); ?>"></noscript>
+<?php } ?>
 
   <script defer src="<?php echo escHtml(asset('js/sorttable.js')); ?>"></script>
   <script defer src="<?php echo escHtml(asset('js/node-status.js')); ?>"></script>
@@ -246,7 +252,8 @@ foreach ($rawLinks as $link) {
   <script defer src="<?php echo escHtml(asset('js/refresh.js')); ?>"></script>
 <?php } ?>
 <?php if ($active_charts) { ?>
-  <script defer src="<?php echo escHtml(asset('js/google_corechart.js')); ?>"></script>
+  <script defer src="<?php echo escHtml(asset('js/vendor/lightweight-charts-5.3.0/lightweight-charts.standalone.production.js')); ?>"></script>
+  <script defer src="<?php echo escHtml(asset('js/fmce-charts.js')); ?>"></script>
 <?php foreach ($active_charts as $chart) { ?>
   <script defer src="chartdata.php?stat=<?php echo rawurlencode($chart['stat']); ?>"></script>
 <?php } ?>
@@ -345,7 +352,43 @@ if (isset($cache_message) && $showDebug) { ?>
 <?php if ($active_charts) { ?>
   <div id="charts" class="charts" data-format="<?php echo escHtml((string) json_encode(getChartFormat())); ?>">
 <?php foreach ($active_charts as $key => $chart) { /* js/charts.js draws every element with data-chart */ ?>
-    <div id="<?php echo escHtml($key); ?>" class="chart" role="img" aria-label="<?php echo escHtml($chart['aria']); ?>" data-chart="<?php echo escHtml((string) json_encode($chart['config'])); ?>" data-title="<?php echo escHtml($chart['title']); ?>" data-last="<?php echo escHtml($chart['last'] ?? ''); ?>" data-updated="<?php echo (int) ($chart['updated'] ?? 0); ?>"></div>
+    <article id="<?php echo escHtml($key); ?>" class="fm-card fm-chart" data-chart="<?php echo escHtml((string) json_encode($chart['config'])); ?>" data-updated="<?php echo (int) ($chart['updated'] ?? 0); ?>">
+      <header class="fm-chart__head">
+        <h3><?php echo escHtml($chart['heading']); ?></h3>
+        <p class="fm-chart__price"><span class="fm-chart__value fm-num" data-chart-last><?php echo escHtml($chart['last'] ?? ''); ?></span></p>
+      </header>
+      <div class="fm-chart__body">
+<?php /* The legend and the empty plot area reserve the room of the chart, so nothing moves
+         when js/fmce-charts.js replaces them */
+$legend = in_array($chart['config']['legend'], ['top', 'bottom', 'right'], true) ? $chart['config']['legend'] : 'none'; ?>
+        <div class="fmce-chart fmce-chart--legend-<?php echo $legend; ?>" role="group" aria-label="<?php echo escHtml($chart['aria']); ?>" data-chart-canvas>
+<?php if ($legend !== 'none') { ?>
+          <ul class="fmce-chart-legend"><?php foreach ($chart['series'] as $series) {
+              echo '<li><span class="fmce-chart-swatch"></span><span>' . escHtml($series['name']) . '</span>'
+                 . ($series['value'] !== '' ? '<strong>' . escHtml($series['value']) . '</strong>' : '') . '</li>';
+          } ?></ul>
+<?php } ?>
+          <div class="fm-chart__canvas"></div>
+        </div>
+        <p class="fm-chart__empty" data-chart-empty hidden>The chart cannot be shown at the moment.</p>
+      </div>
+      <details class="site-values">
+        <summary>Show values as table</summary>
+        <div id="live-values-<?php echo escHtml($key); ?>"><?php liveStart(); ?>
+          <p class="fm-small"><?php echo escHtml($chart['values']['note']); ?></p>
+          <div class="fm-table-wrap site-values__table" role="region" aria-label="<?php echo escHtml($chart['heading'] . ': values'); ?>" tabindex="0">
+            <table class="fm-table fm-table--compact">
+              <thead><tr><?php foreach ($chart['values']['head'] as $i => $head) { echo '<th scope="col"' . ($i > 0 ? ' class="fm-r"' : '') . '>' . escHtml($head) . '</th>'; } ?></tr></thead>
+              <tbody>
+<?php foreach ($chart['values']['rows'] as $row) { ?>
+                <tr><?php foreach ($row as $i => $cell) { echo ($i === 0) ? '<th scope="row">' . escHtml($cell) . '</th>' : '<td class="fm-r">' . escHtml($cell) . '</td>'; } ?></tr>
+<?php } ?>
+              </tbody>
+            </table>
+          </div>
+        <?php liveEnd('values-' . $key); ?></div>
+      </details>
+    </article>
 <?php } ?>
   </div>
 <?php } ?>
@@ -581,11 +624,14 @@ if ($legalLinks || $showGithub) { ?>
       </nav>
 <?php } ?>
     </div>
-<?php /* Data sources: same switches as the collector jobs */
+<?php /* Chart library and data sources (same switches as the collector jobs) */
 $showGeoSource = $collectorJobs['geolocation']['enabled'];
 $showBtcnodes  = $collectorJobs['btcnodes']['enabled'];
-if ($showGeoSource || $showBtcnodes) { ?>
+if ($showGeoSource || $showBtcnodes || $active_charts) { ?>
     <div class="site-footer__sources fm-small">
+<?php if ($active_charts) { /* text of the library's NOTICE file: required by its licence */ ?>
+      <p>Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a>, Copyright (c) 2025 TradingView, Inc.</p>
+<?php } ?>
 <?php if ($showGeoSource) { ?>
       <p>IP Geolocation by <a href="https://www.ip2location.io" target="_blank" rel="noopener noreferrer">IP2Location.io</a>.</p>
 <?php } ?>

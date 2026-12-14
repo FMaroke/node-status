@@ -35,8 +35,9 @@ Live demo: https://node01.cryptcoin.de/
   difficulty, version, protocol version, uptime, free disk space, node location.
 - Connected peers in a table with pages and sorting (mouse and keyboard). Peer IP
   addresses can be masked. Tor, I2P and CJDNS peers are marked or can be hidden.
-- Charts (Google Charts): connections, peers by client, estimated fee, Bitcoin price
-  (BTC/USD). More charts can be added with one definition (see [Adding a chart](#adding-a-chart)).
+- Charts (TradingView Lightweight Charts, served from your own server): connections, peers
+  by client, estimated fee, Bitcoin price (BTC/USD). The values of every chart can be shown
+  as a table. More charts can be added with one definition (see [Adding a chart](#adding-a-chart)).
 - Optional: location of peers and node (ip2location.io), rank and Peer Index of the node
   at btcnodes.io.
 - Dark and light theme, background refresh without reloading the page.
@@ -357,8 +358,8 @@ A chart needs two things: a collector job that stores a time series, and one ent
   `remote_files/`, to hidden files and folders such as `.git/` (except `.well-known/`),
   and to `*.sh`, `*.sample`, `*.bak`, `*.log`, `*.sql`, `*.ini` and `*.md` files.
 - HTTP is redirected to HTTPS. The root `.htaccess` sets security headers and a Content
-  Security Policy without `'unsafe-inline'` (scripts and styles only from the own server
-  and www.gstatic.com). HSTS is prepared but commented out.
+  Security Policy without `'unsafe-inline'` (scripts and styles only from the own
+  server). HSTS is prepared but commented out.
 - The collector runs only on the command line. The page reads only local files.
 - The fingerprint of the page cache is built without RPC access data and API keys.
 - Switch on `debug` only for a short time: error messages can contain host names.
@@ -394,8 +395,9 @@ These are notes, not legal advice.
   the links off in countries where they are not needed.
 - The page sets two technical cookies: `theme` (dark/light choice, 1 year) and
   `cookie_notice` (notice seen, 1 year).
-- The charts use Google Charts. The browser of the visitor loads it from
-  www.gstatic.com, so Google receives the visitor's IP address.
+- The page loads nothing from other servers. The logo in the charts is a link to
+  tradingview.com (required by the licence of the chart library); TradingView receives
+  data only when a visitor clicks it.
 - With geolocation, the collector sends peer IP addresses to ip2location.io. With
   btcnodes.io, the collector sends the node address to btcnodes.io.
 - The web server writes access logs with visitor IP addresses.

@@ -4,6 +4,8 @@
 
 ### Added
 - Slogan next to the header logo (`site_slogan`).
+- Values of every chart as a table to fold out (average, lowest and highest value per period).
+- Data gaps are shown at their true length on the time axis.
 
 ### Changed
 - Design based on the FMCE web kit 1.3 (`css/fmce-design.css`): header, page head, footer,
@@ -11,6 +13,9 @@
   holds the additions of the status page.
 - The theme changes without reloading the page.
 - Poppins as WOFF2 subset (about 12 KB per weight instead of 72 KB), WOFF files removed.
+- Charts with TradingView Lightweight Charts 5.3.0 from the own server instead of Google
+  Charts: the page loads nothing from other servers any more. New files `js/fmce-charts.js`
+  and `css/fmce-charts.css`; `js/google_corechart.js` removed.
 - Key figures in the page head, charts over the full width, node details as cards.
 - Peer table on narrow screens: scrolls sideways, the address column stays visible.
 - Node links and donation moved below the peer table.

@@ -13,7 +13,8 @@ install and to read for people who are not experienced PHP developers.
 
 - Installation by ZIP file, alternatively `git pull`. No Composer, no frameworks, no
   large libraries. Third-party code only as single files that ship with the project
-  (`easybitcoin.php`, `phpqrcode.php`, `sorttable.js`, `google_corechart.js`).
+  (`easybitcoin.php`, `phpqrcode.php`, `sorttable.js`,
+  `js/vendor/lightweight-charts-<version>/`).
 - PHP compatibility: **optimised for PHP 8.4 / 8.5, must run without errors on every
   PHP 8.x version from 8.0 on.** PHP 7 and older are not supported and not considered.
 - Requirement for users: a cron job that runs PHP on the command line (PHP CLI). There
@@ -190,11 +191,16 @@ When you touch a file, make sure its header contains the `CoAuthor:` line.
 ## Frontend (HTML, CSS, JavaScript)
 
 - The Content Security Policy (root `.htaccess`) allows scripts only from the own
-  server and www.gstatic.com (Google Charts). Therefore: **no inline JavaScript**, no
+  server. Therefore: **no inline JavaScript**, no
   `onclick`/`onload` attributes, no `javascript:` links. All JS lives in `js/*.js` and is
   loaded with `defer`. Data for scripts goes into `data-*` attributes.
 - Plain JavaScript, no jQuery, no frameworks, no build step. Code must run in current
   Chrome, Firefox, Edge and Safari (WebKit, incl. iPhone/iPad).
+- Charts: TradingView Lightweight Charts, self-hosted in `js/vendor/`, only through the layer
+  `js/fmce-charts.js` (colours, legend, tooltip, stacking, formats). That file stays
+  independent of Node Status: no texts, element ids or data sources in it. Keep
+  `attributionLogo: true`, the NOTICE text in the footer and the CSP hash in `.htaccess`
+  (compute it again for a new version of the library).
 - Pages work without JavaScript (all peers visible, page reloads via `<noscript>`).
 - CSS: colours, spacing and fonts only through the CSS variables of the FMCE design in
   `css/style.css` (e.g. `var(--text)`, `var(--primary)`). Check every change in the dark

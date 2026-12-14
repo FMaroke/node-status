@@ -1,0 +1,8 @@
+/*!
+ * FMCE Node Status - additions without JavaScript (loaded in <noscript>):
+ * the charts stay empty, so their area is hidden. The values are in the tables below.
+ *
+ * Copyright 2026 FMCE Concept UG - SPDX-License-Identifier: Apache-2.0
+ * CoAuthor: Claude / Claude Code - Opus 5.5
+ */
+.fm-chart__body { display: none; }

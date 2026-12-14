@@ -28,7 +28,7 @@
    * @return {string} Sorted, comma separated ids
    */
   function currentChartIds() {
-    return Array.from(document.querySelectorAll('#charts .chart')).map((el) => el.id).sort().join(',');
+    return Array.from(document.querySelectorAll('#charts [data-chart]')).map((el) => el.id).sort().join(',');
   }
 
   /**
@@ -96,7 +96,7 @@
    * @return {Promise<void>}
    */
   async function updateCharts(charts) {
-    if (!window.google || !google.visualization || typeof window.fmceDrawChart !== 'function') return;   // charts not loaded (yet)
+    if (typeof window.fmceDrawChart !== 'function') return;   // no charts on the page
 
     for (const [id, meta] of Object.entries(charts)) {
       const el = document.getElementById(id);
@@ -107,10 +107,11 @@
       window.fmceChartData = window.fmceChartData || {};
       window.fmceChartData[meta.stat] = await res.json();
 
-      el.dataset.last    = meta.last;
-      el.dataset.title   = meta.title;
+      const last = el.querySelector('[data-chart-last]');
+      const plot = el.querySelector('[data-chart-canvas]');
+      if (last) last.textContent = meta.last;
       el.dataset.updated = String(meta.updated);
-      if (meta.aria) el.setAttribute('aria-label', meta.aria);
+      if (plot && meta.aria) plot.setAttribute('aria-label', meta.aria);
       window.fmceDrawChart(el);
     }
   }

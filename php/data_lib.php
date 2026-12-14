@@ -129,7 +129,7 @@ function collectorJobDefaults(string $dataDir): array {
  *                      data point, nested keys with "." (e.g. "prices.BTC.USD")],
  *              or 'auto': one series per key of the newest data point (except "time")
  * - series_labels      array  'auto' only: display names for keys (e.g. 'other' => 'Other')
- * - label_with_count   bool   'auto' only: series label "<newest value> x <name>"
+ * - label_with_count   bool   the legend shows the newest value after the name
  * - value_type string  int or float (points with a missing or wrong value are skipped)
  * - round      int|null  round the stored values to n decimals (null = keep)
  * - decimals   int     decimals in tooltips and in the latest value

@@ -18,11 +18,9 @@
 }
 :root[data-theme="light"] { --alert-bg: #fdecea; }
 
-/* Chart colours (read by js/charts.js). Every series colour has at least 3:1
-   contrast to --chart-bg, title and axis text at least 4.5:1 (WCAG). */
+/* Chart colours (js/charts.js, js/fmce-charts.js). Every series colour has at least 3:1
+   contrast to the card (--surface), axis text at least 4.5:1 (WCAG). */
 :root {
-  --chart-bg: var(--surface);
-  --chart-title: var(--text);
   --chart-text: var(--text-muted);
   --chart-grid: var(--border-strong);
   --chart-accent: #f7963a;   /* fixed series colour, e.g. the price */
@@ -80,10 +78,15 @@ p { margin: 0; }
 
 /* ========== Charts ========== */
 .charts { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
-.chart {
-  width: 100%; height: 18rem; overflow: hidden;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-}
+/* minmax(0, ...): a wide table scrolls inside the card instead of widening it */
+.charts .fm-chart { align-content: start; grid-template-columns: minmax(0, 1fr); }
+/* Values of a chart as a table (<details>), works without JavaScript */
+.site-values summary { width: fit-content; color: var(--primary); font-size: 14px; line-height: 22px; font-weight: 500; cursor: pointer; }
+.site-values summary:hover { color: var(--primary-hover); }
+.site-values p { margin-block: var(--space-3); color: var(--text-muted); }
+.site-values__table { max-height: 24rem; overflow: auto; }
+.site-values__table .fm-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-raised); color: var(--text-muted); }
+.site-values__table .fm-table tbody th { font-weight: 400; white-space: nowrap; }
 .chart-notices { margin: var(--space-4) 0 0; padding-left: var(--space-5); color: var(--text-muted); }
 
 /* ========== Node details ========== */

@@ -28,10 +28,11 @@ their own licenses:
    License: X11, http://www.kryogenix.org/code/browser/licence.html
    Unchanged (contains code for old Internet Explorer versions).
 
-4. Google Charts loader (js/google_corechart.js)
-   Copyright The Closure Library Authors.
-   License: Apache License, Version 2.0 (SPDX-License-Identifier in the file).
-   The loader fetches the chart library from www.gstatic.com at run time.
+4. TradingView Lightweight Charts 5.3.0 (js/vendor/lightweight-charts-5.3.0/)
+   TradingView Lightweight Charts™
+   Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/
+   License: Apache License, Version 2.0 (LICENSE and NOTICE in the same folder).
+   Unchanged; used through js/fmce-charts.js.
 
 5. Poppins font (fonts/Poppins-*.woff2), version 4.004
    Copyright 2020 The Poppins Project Authors, https://github.com/itfoundry/Poppins

@@ -21,6 +21,11 @@ RedirectMatch 404 "/\.(?!well-known/)"
     Require all denied
 </FilesMatch>
 
+# LICENSE and NOTICE have no extension: show them as text, not as a download
+<FilesMatch "^(LICENSE|NOTICE)$">
+    ForceType "text/plain; charset=UTF-8"
+</FilesMatch>
+
 # Force HTTPS
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -33,11 +38,12 @@ RedirectMatch 404 "/\.(?!well-known/)"
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-    # Google Charts loads further scripts and styles from www.gstatic.com. No 'unsafe-inline':
-    # the page has no style attributes or <style> elements; Google Charts and js/*.js set
-    # styles through the CSSOM (element.style), which the CSP does not block.
-    # Images only from the own server (Google Charts draws SVG and loads no images).
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' https://www.gstatic.com; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    # Everything comes from the own server, no 'unsafe-inline': the page has no style
+    # attributes or <style> elements; js/*.js and the chart library set styles through
+    # the CSSOM (element.style), which the CSP does not block. The hash allows the one
+    # <style> element of TradingView Lightweight Charts 5.3.0 (position of its logo);
+    # it has to be computed again for another version of the library.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-3pRED1tOXas1FXFoPb9TGCjmYe9XQsmO9OV23khV2nY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
     # Enable once HTTPS works permanently for all (sub)domains:
     # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
