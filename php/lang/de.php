@@ -141,7 +141,7 @@ return [
     'Donate' => 'Spenden',
     'Please support this Bitcoin node by donating to {address}' => 'Bitte unterstützen Sie diesen Bitcoin-Node mit einer Spende an {address}',
     'QR code for the Bitcoin donation address' => 'QR-Code für die Bitcoin-Spendenadresse',
-    'Powered by {link}, an open-source status page for Bitcoin nodes.' => 'Erstellt mit {link}, einer Open-Source-Statusseite für Bitcoin-Nodes.',
+    'Powered by {link}, an open-source status page for Bitcoin-based nodes.' => 'Erstellt mit {link}, einer Open-Source-Statusseite für Bitcoin-basierte Nodes.',
     'Based on {original} by Craig Watson (Apache License 2.0), {line}modified by {fmce}.{end}'
         => 'Basiert auf {original} von Craig Watson (Apache License 2.0), {line}weiterentwickelt von der {fmce}.{end}',
     'Please send donations for this software to: {address}' => 'Spenden für diese Software bitte an: {address}',

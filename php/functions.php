@@ -916,7 +916,7 @@ function getStructuredData($title, $description, $shareImage) {
         '@type'               => 'SoftwareSourceCode',
         '@id'                 => NODE_STATUS_REPO,
         'name'                => 'FMCE Node Status',
-        'description'         => 'Open-source status page for Bitcoin nodes, written in PHP without Composer.',
+        'description'         => 'Open-source status page for Bitcoin-based nodes, written in PHP without Composer.',
         'codeRepository'      => NODE_STATUS_REPO,
         'programmingLanguage' => 'PHP',
         'license'             => 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -1580,7 +1580,7 @@ function maskIpAddress(string $ip_address, bool $showPort = true): string {
     $groups = explode($separator, $parts['host']);
     $masked = implode($separator, array_slice($groups, 0, count($groups) - 1)) . $separator . '***';
 
-    return $showPort ? $masked . ':' . ($port ?? 'n/a') : $masked;
+    return $showPort ? $masked . ':' . ($port ?? t('n/a')) : $masked;
 }
 
 /**

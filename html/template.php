@@ -632,7 +632,7 @@ foreach ($data['peers'] as $peer) {
     <div class="fm-grid">
       <div class="fm-span-8 site-footer__about">
 <?php $newTab = ' target="_blank" rel="noopener noreferrer"'; ?>
-        <p><?php echo tHtml('Powered by {link}, an open-source status page for Bitcoin nodes.', ['link' => '<a href="' . escHtml(NODE_STATUS_REPO) . '"' . $newTab . '>FMCE Node Status</a>']); ?></p>
+        <p><?php echo tHtml('Powered by {link}, an open-source status page for Bitcoin-based nodes.', ['link' => '<a href="' . escHtml(NODE_STATUS_REPO) . '"' . $newTab . '>FMCE Node Status</a>']); ?></p>
         <p><?php echo tHtml('Based on {original} by Craig Watson (Apache License 2.0), {line}modified by {fmce}.{end}', [
             'original' => '<a href="' . escHtml(NODE_STATUS_ORIGINAL_REPO) . '"' . $newTab . '>Bitcoin Daemon Status Page (bitcoind-status)</a>',
             'fmce'     => '<a href="' . escHtml(addLinkParams('https://fmce.de/', $language, $theme)) . '"' . linkTarget('https://fmce.de/') . '>FMCE Concept UG</a>',
