@@ -46,12 +46,15 @@ p { margin: 0; }
 .shortened { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 
 /* ========== Header ========== */
-.site-brand { align-items: center; text-decoration: none; }
-.site-brand img { height: 40px; width: auto; }
+.fm-header__logo.site-brand { flex: 0 1 auto; min-width: 0; align-items: center; gap: var(--space-3); text-decoration: none; }
+.site-brand img { flex: none; height: 40px; width: auto; }
 @media (max-width: 420px) { .site-brand img { height: 32px; } }
 /* No logo configured: the page title takes its place */
 .site-brand__name { min-width: 0; color: var(--text); font-weight: 500; }
-.fm-header__logo.site-brand--text { flex: 0 1 auto; min-width: 0; }
+/* Slogan next to the logo ('site_slogan'), same look as on cryptcoin.de; no room on phones */
+.site-brand__slogan { min-width: 0; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; }
+.site-brand__line { display: block; }
+@media (max-width: 520px) { .site-brand__slogan { display: none; } }
 /* Logo and one button always fit into one row (the web kit wraps for its mobile menu) */
 .fm-header__inner { flex-wrap: nowrap; }
 

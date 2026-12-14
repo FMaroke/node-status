@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Slogan next to the header logo (`site_slogan`).
+
 ### Changed
 - Design based on the FMCE web kit 1.3 (`css/fmce-design.css`): header, page head, footer,
   theme button, Top button and cookie notice as on the FMCE websites; `css/style.css` only

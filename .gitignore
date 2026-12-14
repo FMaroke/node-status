@@ -1,6 +1,6 @@
 # Local/secret configuration
 php/config.php
-php/config.php_neu
+php/config.neu.php
 remote_files/nodestat_remote_config.php
 
 # Local instructions and settings for Claude Code (internal, never public)

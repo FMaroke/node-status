@@ -74,6 +74,8 @@ $otherTheme = ($theme === 'dark') ? 'light' : 'dark';
 // A missing key falls back to the other variant; without a logo the header shows the page title.
 $logoDark  = (string) ($config['site_logo_dark'] ?? $config['site_logo_light'] ?? '');
 $logoLight = (string) ($config['site_logo_light'] ?? $config['site_logo_dark'] ?? '');
+// Slogan next to the logo (config 'site_slogan'): '|' starts a new line
+$sloganLines = array_filter(array_map('trim', explode('|', (string) ($config['site_slogan'] ?? ''))), 'strlen');
 $logoHref = $config['canonical_url'] ?? '';
 $canonicalUrl = (getPublicBaseUrl() !== null) ? (string) $config['canonical_url'] : '';   // only a valid http(s) URL
 $adminEmail   = filter_var((string) ($config['admin_email'] ?? ''), FILTER_VALIDATE_EMAIL);   // false if not valid
@@ -255,6 +257,13 @@ foreach ($rawLinks as $link) {
 <?php
 $brandClass   = 'fm-header__logo site-brand' . ($logoHtml === '' ? ' site-brand--text' : '');
 $brandContent = ($logoHtml !== '') ? $logoHtml : '<span class="site-brand__name">' . escHtml($pageTitle) . '</span>';
+if ($sloganLines) {
+    $brandContent .= '<span class="site-brand__slogan">';
+    foreach ($sloganLines as $line) {
+        $brandContent .= '<span class="site-brand__line">' . escHtml($line) . '</span> ';
+    }
+    $brandContent .= '</span>';
+}
 if (preg_match('#^https?://#i', (string) $logoHref)) { ?>
     <a class="<?php echo $brandClass; ?>" href="<?php echo escHtml($logoHref); ?>"><?php echo $brandContent; ?></a>
 <?php } else { ?>

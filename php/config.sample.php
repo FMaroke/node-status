@@ -33,7 +33,8 @@
  *   bitcoind_process_name, nocache_whitelist, all *_whitelist / *_touchfile keys),
  * - the donation line of the software in the footer is always shown (display_donation_text removed),
  * - collector jobs of charts and network height follow the display switches,
- * - rank and peer index from btcnodes.io (display_btcnodes_info, collector job 'btcnodes').
+ * - rank and peer index from btcnodes.io (display_btcnodes_info, collector job 'btcnodes'),
+ * - slogan next to the header logo (site_slogan).
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -89,6 +90,7 @@ $config = array(
     'img_dir'                   => RUNTIME_DIR . '/img',   // must be the img/ folder of the web root (the page links img/...)
     'site_logo_dark'            => 'img/cryptcoin-de-logo-kurz_dark.svg',    // '' = no logo
     'site_logo_light'           => 'img/cryptcoin-de-logo-kurz_light.svg',
+    'site_slogan'               => '',   // slogan next to the header logo ('' = none), '|' starts a new line, e.g. 'First line.|Second line.'
     'share_image'               => 'img/og-image_light.jpg',   // preview image for links in social media/messengers, 1200x630 px ('' = none; dark: img/og-image_dark.jpg)
     'display_ip'                => true,
     'display_free_disk_space'   => true,
