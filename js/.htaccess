@@ -1,2 +1,3 @@
-# Public static assets: only disable directory listing.
-Options -Indexes
+# Public static assets: no directory listing here and in subfolders. RedirectMatch instead
+# of "Options -Indexes", because many hosts do not allow Options in .htaccess files.
+RedirectMatch 403 "/$"

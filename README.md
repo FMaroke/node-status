@@ -411,8 +411,7 @@ How to report a vulnerability: see [SECURITY.md](SECURITY.md).
 
 - **HTTP 500 on every page:** the root `.htaccess` uses `RedirectMatch` on purpose
   without `<IfModule>`, so the block for `.git/` never disappears silently. It needs
-  `mod_alias` (part of every standard Apache 2.4). `Options -Indexes -MultiViews` also
-  gives HTTP 500 if the server does not allow `AllowOverride Options` (or `All`).
+  `mod_alias` (part of every standard Apache 2.4).
 - **Redirect loop behind a reverse proxy or CDN:** the HTTPS redirect checks
   `%{HTTPS}`. If TLS ends at the proxy, Apache always sees HTTP. Remove the
   "Force HTTPS" block or change it to the header of your proxy (e.g.

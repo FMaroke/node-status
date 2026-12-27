@@ -1,7 +1,5 @@
 # FMCE Node Status - web root .htaccess (Apache 2.4)
 
-Options -Indexes -MultiViews
-
 # Never serve hidden directories and files (.git/, .svn/, .claude/, .env, ...).
 # FilesMatch only checks the last part of the path (the file name), so it does not
 # protect files inside a hidden directory: /.git/config or /.git/HEAD would be served.
@@ -22,9 +20,11 @@ RedirectMatch 404 "/\.(?!well-known/)"
 </FilesMatch>
 
 # LICENSE and NOTICE have no extension: show them as text, not as a download
-<FilesMatch "^(LICENSE|NOTICE)$">
-    ForceType "text/plain; charset=UTF-8"
-</FilesMatch>
+<IfModule mod_headers.c>
+    <FilesMatch "^(LICENSE|NOTICE)$">
+        Header set Content-Type "text/plain; charset=UTF-8"
+    </FilesMatch>
+</IfModule>
 
 # Force HTTPS
 <IfModule mod_rewrite.c>

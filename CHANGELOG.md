@@ -5,6 +5,8 @@
 ### Fixed
 - The collector sends the current version in its user agent (was always `1.0`). The version
   number is now in one place only (`php/data_lib.php`).
+- `.htaccess` files no longer use `Options` and `ForceType`. Servers that do not allow them (e.g.
+  ISPConfig 3.4.1) answered with HTTP 500 or ignored them and wrote a warning for every request.
 
 ## 1.1.0 – 14 December 2026
 
